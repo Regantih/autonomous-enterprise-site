@@ -169,10 +169,10 @@
   }
 
   /* ================= Today vs Transformed calculator ================= */
-  var UNIT = { pct: '%', min: 'min', h: 'hours', days: 'days', num: '', people: '', fte: '' };
+  var UNIT = { pct: '%', min: 'min', h: 'hours', days: 'days', num: '', people: '', fte: '', btok: 'billion' };
   function calc(root, spec, opts) {
     opts = opts || {};
-    var names = opts.names || ['Today', 'Transformed'];
+    var names = opts.names || spec.names || ['Today', 'Transformed'];
     var v = V.decode(spec, location.hash) || V.defaults(spec), fromHash = !!V.decode(spec, location.hash);
     var counts = opts.counts ? opts.counts() : null;
     var uid = 'vz-' + spec.id;
@@ -204,7 +204,7 @@
     var curOpts = V.CURRENCIES.map(function (c) { return '<option value="' + c[0] + '">' + (c[0] === 'XXX' ? 'Other (' + c[1] + ')' : c[0] + ' (' + c[1] + ')') + '</option>'; }).join('');
     root.innerHTML =
       '<div class="vz-calc">' +
-        '<div class="vz-calc-head"><p class="vz-kicker">Today vs transformed &middot; your numbers</p><h3 class="vz-h">' + esc(spec.title) + '</h3>' +
+        '<div class="vz-calc-head"><p class="vz-kicker">' + (spec.kicker ? esc(spec.kicker) : 'Today vs transformed &middot; your numbers') + '</p><h3 class="vz-h">' + esc(spec.title) + '</h3>' +
         '<p class="vz-priv">Computed in your browser. Nothing is stored or sent.</p></div>' +
         '<div class="vz-calc-grid">' +
           '<fieldset class="vz-fs"><legend>Your inputs</legend>' +
@@ -269,6 +269,8 @@
           ' a year. One point more agent share saves ' + esc(V.money(-L.autonomyPoint, v.cur)) + '. ' +
           (isFinite(L.ratio) ? 'So one point of exception rate is worth about <b>' + esc(V.num(L.ratio, 1)) + ' points</b> of agent share. ' : '') +
           'Remove the exception before you automate it. <span class="md-cite">Book, Ch 21.13.3</span></p>';
+      } else if (r.verdict) {
+        levEl.innerHTML = '<p class="vz-lev"><b>Self-host or not, at your numbers?</b> ' + esc(r.verdict) + ' <span class="md-cite">Book, Ch 03.14.3</span></p>';
       }
       $('.vz-formula', root).innerHTML = r.formula.map(function (f) { return '<li' + (/^Your figure/.test(f) ? ' class="vz-f-you"' : '') + '>' + esc(f) + '</li>'; }).join('');
       ownSrc();

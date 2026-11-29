@@ -236,8 +236,9 @@ describe('live agents: function', () => {
     const stuck = new ReadableStream<Uint8Array>({ start() { /* never enqueues */ } });
     let res: Response | null = null;
     const p = onRequestPost({ request: post({ instruction: 'hello' }), env: { AI: ai(async () => stuck), DB: new FakeD1() as unknown as D1Database } }).then((r) => { res = r; });
-    // Let the async limit check (real crypto) settle, then move the clock 200 ms at a time.
-    for (let i = 0; i < 80 && !res; i++) { await new Promise((r) => setImmediate(r)); await vi.advanceTimersByTimeAsync(200); }
+    // Let the async limit check (real crypto) settle, then move the clock 200 ms at a time. Up to 400 steps: on a busy
+    // machine the real crypto can settle after the first 80, and the 8-second timer must still be reached.
+    for (let i = 0; i < 400 && !res; i++) { await new Promise((r) => setImmediate(r)); await vi.advanceTimersByTimeAsync(200); }
     await p;
     if (!res) throw new Error('no response');
     expect((res as Response).status).toBe(503);

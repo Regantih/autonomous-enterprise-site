@@ -39,8 +39,8 @@
 <link rel="stylesheet" href="/assets/models.css?v=9b39ac3957">
 <script src="/assets/models.js?v=ae133c964e" defer></script>
 <link rel="stylesheet" href="/assets/vz.css?v=bbaea8c885">
-<script src="/assets/vz-core.js?v=44beda47a3" defer></script>
-<script src="/assets/vz.js?v=93ea373422" defer></script>
+<script src="/assets/vz-core.js?v=1fc5a6fda6" defer></script>
+<script src="/assets/vz.js?v=b22de11215" defer></script>
 <link rel="stylesheet" href="/assets/styles.css?v=14095203e5">
 <script src="/assets/site.js?v=14095203e5" defer></script>
 <script src="/assets/guide.js?v=14095203e5" defer></script>
@@ -312,7 +312,7 @@
       <li>Mask personal data before any external model. Masking misses some identifiers, so it cannot be the only privacy control. <span class="md-cite">Book, Ch 04</span></li>
       <li>If logging runs before masking, personal data reaches the log.</li>
       <li>&ldquo;Zero retention&rdquo; must be in the contract, not only on a product page.</li>
-      <li>Where inference runs follows the data class: restricted data stays on a self-hosted pool. <span class="md-cite">Book, Ch 09</span></li>
+      <li>Where inference runs follows the data class: restricted data stays on capacity you control, behind the same model gateway. Sovereignty, regulation or contract are the main reasons to self-host. <span class="md-cite">Book, Ch 09 and Ch 03.14.3</span></li>
     </ul>
     <h3>Agent identity and permissions</h3>
     <ul class="fw-list">
@@ -353,6 +353,26 @@
       <li><b>Spend tokens to save review minutes.</b> A stronger model on hard items often costs less per outcome. <span class="md-cite">Book, Ch 21</span></li>
       <li><b>Compute is small.</b> In the simulation it is about 1.6% of total cost. Review and wrong actions dominate.</li>
     </ul>
+    <h3 id="selfhost">Self-host or not? The break-even test</h3>
+    <p>Buy model capacity through the API by default. Self-host open-weight models only for sovereignty, regulation or contract, or when steady volume keeps a high-availability pool above about 50% utilization (illustrative). <span class="md-cite">Book, Ch 03.14.3</span></p>
+    <div class="fw-table-wrap">
+      <table class="fw-table">
+        <thead><tr><th scope="col">Option</th><th scope="col">How you pay</th><th scope="col">Best when</th><th scope="col">Watch for</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">API through the model gateway</th><td>Per token</td><td>Low or spiky volume; frontier reasoning</td><td>Bills grow with every agent loop</td></tr>
+          <tr><th scope="row">Dedicated capacity in a provider&rsquo;s cloud</th><td>Per GPU-hour, reserved</td><td>Steady volume; data may leave the building</td><td>Contract length; exit terms</td></tr>
+          <tr><th scope="row">Owned inference appliance</th><td>Upfront, then power, staff and support</td><td>Sovereignty, plus steady high volume an open-weight model can handle</td><td>Utilization risk is yours; refresh in four to five years</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="fw-list">
+      <li><b>An appliance is not a one-time purchase.</b> Power, cooling, support and an on-call team keep costing. <span class="md-cite">Book, Ch 03.14.3</span></li>
+      <li><b>Compare annual cost, not unit price.</b> Break-even volume = annual cost of owned capacity &divide; API price per token.</li>
+      <li><b>The book&rsquo;s example.</b> About USD 840,000 a year of owned capacity against USD 10 per million tokens breaks even at about 84 billion tokens a year. Meridian buys about 18 billion today.</li>
+      <li><b>Recompute every quarter</b> from gateway data. Count only work an open-weight model passes on your own evaluation set. <span class="md-cite">Book, Ch 04</span></li>
+      <li><b>What does not change.</b> An owned model sits behind the same model gateway. Agents, limits, traces and the kill switch do not care where it runs, so the choice can wait for the numbers.</li>
+    </ul>
+    <div class="vz-wrap" hidden><div data-vz="calc:host"></div></div>
     <h3>Latency and cost budgets</h3>
     <div class="fw-table-wrap">
       <table class="fw-table">

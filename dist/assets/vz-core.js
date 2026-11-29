@@ -37,6 +37,8 @@
     if (unit === 'days') return num(v, v % 1 && v < 10 ? 2 : v % 1 ? 1 : 0) + (v === 1 ? ' day' : ' days');
     if (unit === 'fte') return num(v, 1) + ' FTE';
     if (unit === 'people') return num(v, 1);
+    if (unit === 'btok') return v >= 1000 ? num(v / 1000, 1) + ' trillion' : num(v, v >= 100 ? 0 : 1) + ' billion';
+    if (unit === 'yrs') return !isFinite(v) ? 'never at this growth' : num(v, 1) + (v === 1 ? ' year' : ' years');
     return num(v);
   }
   function clamp(v, inp) {
@@ -353,6 +355,56 @@
   };
   INCIDENT.inputs[2].note = 'USD 30,830 over 12 invoices in the book.';
 
+  /* ---------- 8. Self-host or not? The break-even test (Ch 03.14.3) ---------- */
+  // Break-even volume = annual cost of owned capacity / API price per token. Book: USD 840,000 a year against
+  // USD 10 per million output tokens = about 84 billion tokens a year; Meridian buys about 18 billion today.
+  var SELFHOST = {
+    id: 'host', title: 'Self-host or not? Your break-even volume',
+    kicker: 'Self-host or not? \u00b7 your numbers', names: ['Today', 'At break-even'], afterWord: 'at break-even',
+    inputs: [
+      { k: 'own', label: 'Annual cost of owned capacity', unit: 'money', min: 1000, max: 100000000, step: 1000, def: 840000, src: 'Ch 03.14.3' },
+      { k: 'price', label: 'API price per million tokens', unit: 'money', min: 0.01, max: 1000, step: 0.01, def: 10, src: 'Ch 03.14.3' },
+      { k: 'tok', label: 'Tokens a year today, in billions', unit: 'btok', min: 0.1, max: 100000, step: 0.1, def: 18, src: 'Ch 03.14.3' },
+      { k: 'g', label: 'Expected token growth a year', unit: 'pct', min: 0, max: 1000, step: 1, def: 50, src: YOU, note: 'The book gives no growth rate. It says agents grow volume fast; recompute every quarter.' }
+    ],
+    own: [
+      { k: 'ops', label: 'Engineering and operations a year, on top', unit: 'money', min: 0, max: 100000000, step: 1000, src: 'Ch 03.14.3', book: 'not included; the book\u2019s USD 840,000 is before engineering and operations' },
+      { k: 'pass', label: 'Share of tokens an open-weight model passes on your evaluation set', unit: 'pct', min: 0, max: 100, step: 1, src: 'Ch 03.14.3', book: 'all of today\u2019s tokens count' }
+    ],
+    compute: function (v) {
+      var owned = v.own + (set(v.ops) ? v.ops : 0);
+      var be = owned / v.price / 1000; // billions of tokens a year
+      var cur = v.tok * (set(v.pass) ? v.pass / 100 : 1);
+      var share = be > 0 ? cur / be : 0, g = v.g / 100;
+      var years = share >= 1 ? 0 : cur <= 0 || g <= 0 ? Infinity : Math.log(be / cur) / Math.log(1 + g);
+      var mine = set(v.ops) || set(v.pass);
+      var f = [
+        'Break-even volume = annual cost of owned capacity \u00f7 API price per token = ' + money(owned, v.cur) + ' \u00f7 (' + money(v.price, v.cur) + ' per million) = ' + num(be, be >= 100 ? 0 : 1) + ' billion tokens a year. (Book, Ch 03.14.3)',
+        'API cost today = tokens today \u00d7 price per token. Owned capacity costs the same at any volume: the high-availability minimum sets it, not throughput.',
+        'Share of break-even = tokens today \u00f7 break-even tokens. Years to break-even = ln(break-even \u00f7 today) \u00f7 ln(1 + growth).',
+        'Book example: four 8-GPU nodes at an assumed USD 3 per GPU-hour = about USD 840,000 a year; at USD 10 per million tokens, break-even is about 84 billion; Meridian buys about 18 billion today, so volume would have to grow almost fivefold.',
+        'Self-host only for sovereignty, regulation or contract, or when steady volume keeps a high-availability pool above about 50% utilization (illustrative). Either way the model sits behind the same model gateway.'
+      ];
+      if (set(v.ops)) f.push('Your figure: owned cost = ' + money(v.own, v.cur) + ' + ' + money(v.ops, v.cur) + ' engineering and operations = ' + money(owned, v.cur) + ' a year.');
+      if (set(v.pass)) f.push('Your figure: only ' + num(v.pass) + '% of today\u2019s tokens count. Work an open-weight model fails on your evaluation set saves nothing.');
+      var verdict = share >= 1
+        ? 'Today\u2019s volume is ' + num(share * 100, 0) + '% of break-even. Owned capacity can pay on cost alone, if steady use keeps the pool above about 50% utilization. Weigh staff, power and a refresh in four to five years first.'
+        : 'Today\u2019s volume is ' + num(share * 100, share < 0.1 ? 1 : 0) + '% of break-even; it would have to grow about ' + num(be / cur, 1) + '-fold. ' +
+          (isFinite(years) ? 'At ' + num(v.g) + '% growth a year that takes about ' + num(years, 1) + ' years.' : 'At ' + num(v.g) + '% growth it never gets there.') +
+          ' Recompute every quarter from gateway data.';
+      return {
+        rows: [
+          { label: 'Tokens a year', today: cur, re: be, unit: 'btok', key: true, neutral: true, basis: basis(mine, 'Ch 03.14.3') },
+          { label: 'API cost a year', today: cur * v.price * 1000, re: owned, unit: 'money', neutral: true, basis: basis(mine, 'Ch 03.14.3') },
+          { label: 'Owned capacity cost a year', today: owned, re: owned, unit: 'money', basis: basis(set(v.ops), 'Ch 03.14.3') }
+        ],
+        breakEven: be, current: cur, share: share, years: years, owned: owned,
+        verdict: verdict,
+        formula: f
+      };
+    }
+  };
+
   /* ---------- Animated flows (content only; drawing lives in vz.js) ----------
      Each node: t title, s subtitle, d detail (plain sentences), c chapter; w / n grid cells for wide / narrow
      layouts. Edges: [from, to, opts]; opts.wb / opts.nb put a vertical bus at that column (wide / narrow).
@@ -608,7 +660,7 @@
     (spec.own || []).forEach(function (i) { if (set(v[i.k])) bits.push(i.label + ' ' + fmt(v[i.k], i.unit, v.cur)); });
     var key = r.rows.filter(function (x) { return x.key; })[0] || r.rows[0];
     var t = 'From the calculator "' + spec.title + '". ' + (bits.length ? 'My inputs: ' + bits.join('; ') + '. ' : 'I used the book defaults. ') +
-      key.label + ': ' + fmt(key.today, key.unit, v.cur) + ' today, ' + fmt(key.re, key.unit, v.cur) + ' after. ';
+      key.label + ': ' + fmt(key.today, key.unit, v.cur) + ' today, ' + fmt(key.re, key.unit, v.cur) + ' ' + (spec.afterWord || 'after') + '. ';
     var tail = 'My situation is different. I would like to ask Hemanth.';
     if (t.length + tail.length > 560) t = t.slice(0, 556 - tail.length) + '... ';
     return t + tail;
@@ -616,7 +668,7 @@
 
   AE.vz = {
     YOU: YOU, CURRENCIES: CURRENCIES, sym: sym, num: num, money: money, fmt: fmt,
-    specs: { exc: EXCEPTIONS, queue: QUEUE, order: ORDER, estate: ESTATE, touch: TOUCH, incident: INCIDENT },
+    specs: { exc: EXCEPTIONS, queue: QUEUE, order: ORDER, estate: ESTATE, touch: TOUCH, incident: INCIDENT, host: SELFHOST },
     INCIDENT_BOOK: INCIDENT_BOOK, FLOWS: FLOWS, DECISIONS: DECISIONS, LADDER: LADDER, TRUST_Q: TRUST_Q, PARTS: PARTS,
     ORDER_BOOK: ORDER_BOOK, RATIOS: RATIOS, CLERK: CLERK, clerkTotals: clerkTotals, clerkTeam: clerkTeam,
     values: values, defaults: defaults, encode: encode, decode: decode, askText: askText,

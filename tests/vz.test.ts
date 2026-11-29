@@ -455,3 +455,88 @@ describe('visuals part 5: maps and flows', () => {
     ['.vz-flow', '.vz-lad', '.vz-pair', '.vz-chap', '.vz-cases'].forEach((c) => expect(src('assets/site.js')).toContain(c));
   });
 });
+
+describe('self-host or not: the break-even test (Ch 03.14.3)', () => {
+  it('reproduces the book: USD 840,000 a year at USD 10 per million tokens breaks even at about 84 billion; 18 billion today is about 21%', () => {
+    const r = run('host');
+    expect(r.breakEven).toBeCloseTo(84, 6);
+    expect(r.current).toBe(18);
+    expect(r.share).toBeCloseTo(18 / 84, 6);
+    expect(row(r, 'API cost a year').today).toBeCloseTo(180_000, 0);
+    expect(row(r, 'API cost a year').re).toBeCloseTo(840_000, 0);
+    expect(row(r, 'Owned capacity cost a year').today).toBe(row(r, 'Owned capacity cost a year').re);
+    expect(r.verdict).toContain('4.7-fold');
+  });
+  it('years to break-even follow the growth rate; zero growth never gets there; above break-even is zero years', () => {
+    expect(run('host', { g: 50 }).years).toBeCloseTo(Math.log(84 / 18) / Math.log(1.5), 6);
+    expect(run('host', { g: 100 }).years).toBeCloseTo(Math.log(84 / 18) / Math.log(2), 6);
+    const flat = run('host', { g: 0 });
+    expect(flat.years).toBe(Infinity);
+    expect(flat.verdict).toContain('never gets there');
+    expect(V.fmt(Infinity, 'yrs')).toBe('never at this growth');
+    const big = run('host', { tok: 120 });
+    expect(big.years).toBe(0);
+    expect(big.verdict).toContain('50% utilization');
+  });
+  it('own details replace the book defaults: operations cost raises break-even; only tokens that pass evaluation count', () => {
+    const r = run('host', { ops: 160000, pass: 50 });
+    expect(r.owned).toBe(1_000_000);
+    expect(r.breakEven).toBeCloseTo(100, 6);
+    expect(r.current).toBeCloseTo(9, 6);
+    expect(row(r, 'Tokens a year').basis).toBe('you');
+    expect(r.formula.filter((f: string) => /^Your figure/.test(f))).toHaveLength(2);
+    expect(row(run('host'), 'Tokens a year').basis).toBe('Ch 03.14.3');
+  });
+  it('cites Ch 03.14.3 for every book default; growth is the visitor’s; hash round-trips; ask text says at break-even', () => {
+    const s = V.specs.host;
+    s.inputs.forEach((i: Any) => expect(i.k === 'g' ? i.src === V.YOU : i.src === 'Ch 03.14.3').toBe(true));
+    s.own.forEach((i: Any) => expect(i.src).toBe('Ch 03.14.3'));
+    const v = { ...V.defaults(s), own: 500000, g: 30, pass: 80 };
+    const h = V.encode(s, v);
+    expect(h).toBe('vz-host=own:500000,g:30,pass:80');
+    const d = V.decode(s, '#' + h);
+    expect(d.own).toBe(500000); expect(d.g).toBe(30); expect(d.pass).toBe(80); expect(d.ops).toBeNull();
+    const t = V.askText(s, V.defaults(s), run('host'));
+    expect(t).toContain('Tokens a year: 18 billion today, 84 billion at break-even.');
+    expect(t.length).toBeLessThanOrEqual(560);
+    expect(JSON.stringify(s) + s.compute.toString()).not.toMatch(/\b(NVIDIA|AMD|AWS|Azure|Google|Dell|HPE|Lenovo|Aircloud|Futurum|OpenAI|Anthropic|Meta|Llama|Mistral|Databricks)\b/);
+  });
+  it('sits on /blueprints/design/#inference under "Self-host or not?" with the three options, the formula and no vendor names', () => {
+    const h = html('blueprints/design/index.html');
+    const sec = h.split('id="inference"')[1].split('</section>')[0];
+    expect(sec).toContain('<h3 id="selfhost">Self-host or not? The break-even test</h3>');
+    expect(sec).toContain('data-vz="calc:host"');
+    for (const t of ['API through the model gateway', 'Dedicated capacity in a provider&rsquo;s cloud', 'Owned inference appliance', 'Break-even volume = annual cost of owned capacity &divide; API price per token', 'What does not change', 'Ch 03.14.3'])
+      expect(sec, t).toContain(t);
+    expect(sec).not.toMatch(/\b(NVIDIA|AMD|AWS|Azure|Dell|HPE|Lenovo|Aircloud|Futurum|Databricks)\b/);
+    expect(h).not.toMatch(/restricted data stays on a self-hosted pool/);
+    expect(h).not.toMatch(/\sstyle="|<script>(?!\s*<\/script>)/);
+  });
+  it('the calculator renders the spec kicker, names and verdict without inline style', () => {
+    const js = src('assets/vz.js');
+    expect(js).toContain("var names = opts.names || spec.names || ['Today', 'Transformed'];");
+    expect(js).toContain('spec.kicker ? esc(spec.kicker)');
+    expect(js).toContain('esc(r.verdict)');
+    expect(V.specs.host.names).toEqual(['Today', 'At break-even']);
+  });
+  it('the guide knows the section: break-even formula, the Meridian figures and the calculator link, tagged Ch 03', async () => {
+    const { KNOWLEDGE } = await import('../lib/knowledge.generated');
+    expect(KNOWLEDGE).toContain('Self-hosting open-weight models: the break-even test, Section 03.14.3 (Book, Ch 03.14.3)');
+    for (const t of ['Break-even volume = annual cost of owned capacity / API price per token', '84 billion', 'USD 840,000', 'same model gateway', '/blueprints/design/#selfhost'])
+      expect(KNOWLEDGE, t).toContain(t);
+    const { searchBook } = await import('../lib/guide-tools');
+    const hits = searchBook('should we self-host open-weight models break-even appliance');
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits[0].section).toContain('Section 03.14.3');
+    expect(hits[0].cites).toContain('Ch 03');
+  });
+});
+
+describe('self-host calculator formatting', () => {
+  it('keeps token figures short enough for the 390 px value column', () => {
+    expect(V.fmt(18, 'btok')).toBe('18 billion');
+    expect(V.fmt(84, 'btok')).toBe('84 billion');
+    expect(V.fmt(100000, 'btok')).toBe('100 trillion');
+    expect(V.fmt(100000, 'btok').length).toBeLessThanOrEqual(12);
+  });
+});
