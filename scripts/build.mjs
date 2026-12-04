@@ -6,6 +6,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BP_DATA_FILES, blueprintVars, breadcrumb, pager, subnav } from './blueprints-static.mjs';
 import { graphsVars } from './graphs-static.mjs';
+import { unsVars } from './uns-static.mjs';
 import { TEAM_DATA_FILE, loadTeam, teamKnowledge, teamVars } from './team-static.mjs';
 import { buildGraphs, writeGraphs } from '../tools/build-graphs.mjs';
 import vm from 'node:vm';
@@ -144,7 +145,7 @@ export const PAGES = [
     src: 'graphs.html', out: 'blueprints/graphs/index.html', path: '/blueprints/graphs/', nav: 'BLUEPRINTS', bp: 'graphs',
     title: 'Knowledge Graph, Skill Graph and the Enterprise Brain | Human-Led Enterprise',
     description:
-      'A real knowledge graph built from sample AP data, a skill graph of what each agent may do, and an enterprise brain that routes your question to a real AI answer.',
+      'A real knowledge graph built from sample AP data, a skill graph of what each agent may do, an enterprise brain, and how a plant namespace grows into a knowledge graph agents walk graph-first.',
     sitemap: true, priority: '0.7',
   },
   {
@@ -412,12 +413,13 @@ export function build() {
   for (const f of readdirSync(join(SRC, 'static'))) cpSync(join(SRC, 'static', f), join(DIST, f), { recursive: true });
 
   const layout = read(join(SRC, 'partials', 'layout.html'));
-  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
+  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
 
   const bpVars = blueprintVars(join(SRC, 'assets'));
   const recording = writeRecording();
   const graphsData = writeGraphsScript();
   const grVars = graphsVars(buildGraphs());
+  const unVars = unsVars(join(SRC, 'assets'));
   const rmVars = reimagineVars();
   const tmVars = teamVars(join(SRC, 'assets'));
   const bpScripts = [...BP_DATA_FILES, 'blueprints.js'].map((f) => `<script src="${assetUrl(f)}" defer></script>\n`).join('');
@@ -444,7 +446,7 @@ export function build() {
           ? `<script src="${assetUrl('frameworks.js')}" defer></script>\n`
           : page.bp ? bpScripts + (page.src === 'workflows.html' ? `<link rel="stylesheet" href="${assetUrl('sim.css')}">\n<script src="${assetUrl('sim-core.js')}" defer></script>\n<script src="${assetUrl('sim.js')}" defer></script>\n`
             : page.src === 'trace.html' ? `<link rel="stylesheet" href="${assetUrl('trace.css')}">\n<script src="${assetUrl('trace-core.js')}" defer></script>\n<script src="${assetUrl('trace.js')}" defer></script>\n`
-            : page.src === 'graphs.html' ? `<link rel="stylesheet" href="${assetUrl('graphs.css')}">\n<script src="${graphsData}" defer></script>\n<script src="${assetUrl('graphs.js')}" defer></script>\n`
+            : page.src === 'graphs.html' ? `<link rel="stylesheet" href="${assetUrl('graphs.css')}">\n<script src="${graphsData}" defer></script>\n<script src="${assetUrl('graphs.js')}" defer></script>\n<link rel="stylesheet" href="${assetUrl('uns.css')}">\n<script src="${assetUrl('uns-core.js')}" defer></script>\n<script src="${assetUrl('uns.js')}" defer></script>\n`
             : ['models.html', 'design.html'].includes(page.src) ? `<link rel="stylesheet" href="${assetUrl('models.css')}">\n<script src="${assetUrl('models.js')}" defer></script>\n`
             : page.src === 'organization.html' ? `<link rel="stylesheet" href="${assetUrl('models.css')}">\n<script src="${assetUrl('org.js')}" defer></script>\n`
             : page.src === 'operations.html' ? `<link rel="stylesheet" href="${assetUrl('models.css')}">\n`
@@ -462,6 +464,7 @@ export function build() {
       BP_PAGER: page.bp ? pager(page.bp) : '',
       ...bpVars,
       ...grVars,
+      ...unVars,
       ...rmVars,
       ...tmVars,
       GRAPHS_JSON_URL: assetUrl('data/graphs.json'),

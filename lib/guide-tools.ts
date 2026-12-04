@@ -104,7 +104,7 @@ export const SITE_PAGES: SitePage[] = [
   { id: 'controls', href: '/controls/', title: 'Controls', about: 'A filterable library of controls for agents, mapped to public frameworks.' },
   { id: 'loops', href: '/blueprints/loops/', title: 'Loops', about: 'Self-improving loops with a live operations room you can steer.' },
   { id: 'team', href: '/blueprints/team/', title: 'Agent operations team', about: 'Every agent the book names, by department, with its level, owner, limits, KPIs and chapter.' },
-  { id: 'graphs', href: '/blueprints/graphs/', title: 'Graphs', about: 'A knowledge graph of sample payables data, a skill graph and the graph agent.' },
+  { id: 'graphs', href: '/blueprints/graphs/', title: 'Graphs', about: 'A knowledge graph of sample payables data, a skill graph, the graph agent, and from namespace to knowledge graph on a plant floor.' },
   { id: 'frameworks', href: '/frameworks/', title: 'Frameworks', about: 'The autonomy scale, the harness, the weakest link and the 30-month plan.' },
   { id: 'architecture', href: '/architecture/', title: 'Architecture', about: 'The layered reference architecture for agent-operated work.' },
   { id: 'workflows', href: '/workflows/', title: 'Workflows', about: 'Nine workflows redrawn for agents, with levels and controls.' },
@@ -314,9 +314,16 @@ export function searchTeam(query: string, k = 4): Passage[] {
   return out;
 }
 
+/** A question about the unified namespace, plant-floor knowledge graphs, typed edges or graph-first agents. */
+export function unsIntent(text: string): boolean {
+  return /\b(unified namespace|uns|namespace|mqtt|opc[ -]?ua|typed edges?|graph[- ]first|plain graph|topic tree|walker reynolds|reynolds|4\.0 solutions|plant floor|test stand|chiller|cooling loop)\b/i.test(text);
+}
+
 /** A question about the site's synthetic sample data (suppliers, invoices, exceptions, controls, risk) or its agents' skills. */
 export function graphIntent(text: string): boolean {
   const t = text.toLowerCase();
+  // The plant-floor namespace and typed-edge explainer is book and practice content, not the sample payables graph.
+  if (unsIntent(t)) return false;
   if (/\b(sample|synthetic|demo|knowledge graph|skill graph|the graph|graphs)\b/.test(t)) return true;
   // A question that names a book department or agent is about the book's team, not the sample graph.
   if (teamIntent(t)) return false;
@@ -330,6 +337,7 @@ export function graphIntent(text: string): boolean {
  * the first rule that matches wins; a chip role beats words in the question.
  */
 const PAGE_RULES: { role?: string; re?: RegExp; pages: [string, string] }[] = [
+  { re: /\b(unified namespace|uns|mqtt|opc[ -]?ua|typed edges?|graph[- ]first|plain graph|topic tree|reynolds)\b/, pages: ['graphs', 'controls'] },
   { re: /\b(sample data|synthetic|riskiest|knowledge graph|skill graph)\b/, pages: ['graphs', 'controls'] },
   { re: /\b(supplier'?s? agent|outside agent|external agent|partner'?s? agent|customer'?s? agent|b2a)\b/, pages: ['trust', 'controls'] },
   { re: /\b(agent (operations )?team|which agents|what agents|agents? (does|do|in|for) (the )?(finance|procurement|supply chain|hr|it|tax|legal|front office|sales|service|close)|agent roster|every agent)\b/, pages: ['team', 'organization'] },
@@ -343,10 +351,10 @@ const PAGE_RULES: { role?: string; re?: RegExp; pages: [string, string] }[] = [
 
 export function pagePlan(role: string, text: string): [string, string] | null {
   const t = text.toLowerCase().replace(/\u2019/g, "'");
-  const topic = PAGE_RULES.slice(0, 3).find((r) => r.re!.test(t));
+  const topic = PAGE_RULES.filter((r) => !r.role).find((r) => r.re!.test(t));
   if (topic) return topic.pages;
   const byRole = PAGE_RULES.find((r) => r.role && r.role === role);
   if (byRole) return byRole.pages;
-  const byText = PAGE_RULES.slice(3).find((r) => r.re && r.re.test(t));
+  const byText = PAGE_RULES.filter((r) => r.role).find((r) => r.re && r.re.test(t));
   return byText ? byText.pages : null;
 }

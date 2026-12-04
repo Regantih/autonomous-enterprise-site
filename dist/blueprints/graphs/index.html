@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Knowledge Graph, Skill Graph and the Enterprise Brain | Human-Led Enterprise</title>
-<meta name="description" content="A real knowledge graph built from sample AP data, a skill graph of what each agent may do, and an enterprise brain that routes your question to a real AI answer.">
+<meta name="description" content="A real knowledge graph built from sample AP data, a skill graph of what each agent may do, an enterprise brain, and how a plant namespace grows into a knowledge graph agents walk graph-first.">
 <meta name="author" content="Hemanth Reganti">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://humanledenterprise.com/blueprints/graphs/">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Human-Led Enterprise">
 <meta property="og:title" content="Knowledge Graph, Skill Graph and the Enterprise Brain | Human-Led Enterprise">
-<meta property="og:description" content="A real knowledge graph built from sample AP data, a skill graph of what each agent may do, and an enterprise brain that routes your question to a real AI answer.">
+<meta property="og:description" content="A real knowledge graph built from sample AP data, a skill graph of what each agent may do, an enterprise brain, and how a plant namespace grows into a knowledge graph agents walk graph-first.">
 <meta property="og:url" content="https://humanledenterprise.com/blueprints/graphs/">
 <meta property="og:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Knowledge Graph, Skill Graph and the Enterprise Brain | Human-Led Enterprise">
-<meta name="twitter:description" content="A real knowledge graph built from sample AP data, a skill graph of what each agent may do, and an enterprise brain that routes your question to a real AI answer.">
+<meta name="twitter:description" content="A real knowledge graph built from sample AP data, a skill graph of what each agent may do, an enterprise brain, and how a plant namespace grows into a knowledge graph agents walk graph-first.">
 <meta name="twitter:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
 <meta name="twitter:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -30,7 +30,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/oswald-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/early.js?v=14095203e5"></script>
+<script src="/assets/early.js?v=12940b12ea"></script>
 <script src="/assets/data/controls.js?v=e0d936f9ff" defer></script>
 <script src="/assets/data/layers.js?v=7c10827ab4" defer></script>
 <script src="/assets/data/workflows.js?v=7ef5c01ebb" defer></script>
@@ -39,9 +39,12 @@
 <link rel="stylesheet" href="/assets/graphs.css?v=61cc5308b8">
 <script src="/assets/graphs-data.js?v=7b2458483b" defer></script>
 <script src="/assets/graphs.js?v=a0e05ab8ab" defer></script>
-<link rel="stylesheet" href="/assets/styles.css?v=14095203e5">
-<script src="/assets/site.js?v=14095203e5" defer></script>
-<script src="/assets/guide.js?v=14095203e5" defer></script>
+<link rel="stylesheet" href="/assets/uns.css?v=588af53bb0">
+<script src="/assets/uns-core.js?v=932a678c6c" defer></script>
+<script src="/assets/uns.js?v=53cab579ee" defer></script>
+<link rel="stylesheet" href="/assets/styles.css?v=12940b12ea">
+<script src="/assets/site.js?v=12940b12ea" defer></script>
+<script src="/assets/guide.js?v=12940b12ea" defer></script>
 </head>
 <body class="has-fab">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -72,7 +75,7 @@
       </ol>
     </nav>
     <h1 id="page-title">Knowledge graph, skill graph and the enterprise brain</h1>
-    <p class="lead">Agents act well only when they know what is connected and what they may do. These graphs show both. The brain connects them.</p>
+    <p class="lead">Agents act well only when they know what is connected and what they may do. These graphs show both. The brain connects them. On the plant floor, the knowledge graph <a href="#uns">grows from the live namespace</a>.</p>
   </div>
 </section>
 <nav class="bp-subnav" aria-label="Blueprints">
@@ -1389,6 +1392,74 @@
       <p><b>Limits.</b> Eight questions per visitor per hour. The site shares a daily allowance of model calls that resets at midnight UTC. Your questions are not stored.</p>
     </details>
     <p class="fw-note">Related: the <a href="/architecture/#patterns">graph-grounded agent pattern</a> and controls <a class="cid" href="/controls/#MR-04">MR-04</a> <a class="cid" href="/controls/#PCS-01">PCS-01</a> <a class="cid" href="/controls/#MR-10">MR-10</a>.</p>
+  </div>
+</section>
+
+<section class="section section-paper-2 bp-section" id="uns" aria-labelledby="uns-title">
+  <div class="container">
+    <p class="eyebrow">4 &middot; From namespace to knowledge graph</p>
+    <h2 id="uns-title" class="h-sm">From namespace to knowledge graph</h2>
+    <p class="gr-intro">The book binds the knowledge graph to live records (Ch 03.6.1) and asks it one question: how is this connected to that? On a plant floor the live records are machine readings. Walker Reynolds of 4.0 Solutions showed how the two fit together in his talk &ldquo;The Past, Present, and Future of Knowledge Graphs in Industry&rdquo; at IoT Texas in Richardson, Texas, on December 3, 2026. His ideas, in our words, applied to the book&rsquo;s Meridian pump plant in Monterrey:</p>
+    <ul class="un-ideas">
+      <li><h3>One live namespace</h3><p>A unified namespace (UNS) publishes every reading once, on one topic tree, usually over MQTT: site, area, line, asset, tag. Each value carries a timestamp and a quality flag. Systems subscribe to the tree instead of wiring point to point.</p></li>
+      <li><h3>A plain graph says that, not how</h3><p>Lines between boxes show that two things connect. They do not say whether one feeds, gates or draws on the other. An agent cannot reason along a line that has no meaning.</p></li>
+      <li><h3>The knowledge graph contains the namespace</h3><p>Keep the tree&rsquo;s &ldquo;contains&rdquo; links, then add typed edges across it: feeds, gates, taps into, requests from, fulfilled by. The graph contains the UNS, then adds what a tree cannot say.</p></li>
+      <li><h3>Agents work graph-first</h3><p>Look up the asset. Follow its parent, siblings, children and typed edges. Read only those live topics. Pull maintenance and ERP context. Answer with the evidence: edges followed, topics read. Propose missing edges for a person to approve.</p></li>
+    </ul>
+    <div class="bp-ix" hidden><div data-uns></div></div>
+    <noscript><p class="fw-note">Turn on JavaScript to switch the views and run the agent walk. Its answer to &ldquo;Why is Test stand 3 slow, and what does it affect?&rdquo;, computed when this page was built:</p><div class="gr-answer"><p>Test stand 3: cycle time 412 s against ≤ 300 s, passed in the last hour 7 pumps against ≥ 11 pumps. Its sibling is within limits, so the problem is local.</p><p>The graph’s edges do not explain it all. A reading names a link the graph lacks: Test stand 3 taps into Cooling loop B. Approve it to let the agent follow it; until then that part stays unconfirmed.</p><p>Downstream, Pack-out output 19/h (limit ≥ 22/h).</p><p>Sales order 20417 (ERP): 90 pumps still to ship, due in 4 h. At Pack-out’s 19 an hour that takes 4.7 h: at risk.</p><p>Upstream, Assembly line 1 buffer to test 19 pumps (limit ≤ 16 pumps).</p><p>Evidence: 4 edges followed, 14 of 25 live topics read.</p></div></noscript>
+    <details class="gr-alt"><summary>The namespace as text (25 topics)</summary><pre class="un-static-tree">meridian  <span>Meridian Industries</span>
+  monterrey  <span>Monterrey pump plant</span>
+    machining  <span>Machining</span>
+      cnc-cell-1  <span>CNC cell 1</span>
+        /coolant_temp_c = 21.4°C
+        /spindle_load_pct = 58%
+      cnc-cell-2  <span>CNC cell 2</span>
+        /coolant_temp_c = 28.9°C
+        /spindle_load_pct = 64%
+        /housings_per_h = 26/h
+    assembly  <span>Assembly</span>
+      line-1  <span>Assembly line 1</span>
+        /pumps_per_h = 24/h
+        /buffer_to_test = 19 pumps
+    test  <span>End-of-line test</span>
+      stand-2  <span>Test stand 2</span>
+        /cycle_time_s = 288 s
+        /passed_last_h = 12 pumps
+      stand-3  <span>Test stand 3</span>
+        /cycle_time_s = 412 s
+        /passed_last_h = 7 pumps
+        /state = RUNNING
+        drive  <span>Stand 3 drive motor</span>
+          /motor_current_a = 38 A
+        flow-meter  <span>Stand 3 flow meter</span>
+          /flow_lpm = 121 L/min
+        cooling-inlet  <span>Stand 3 cooling inlet</span>
+          /supply_temp_c = 31.2°C
+          /source_header = meridian/monterrey/utilities/cooling-loop-b
+    utilities  <span>Utilities</span>
+      cooling-loop-a  <span>Cooling loop A</span>
+        /supply_temp_c = 20.8°C
+        /pressure_bar = 3.1 bar
+      cooling-loop-b  <span>Cooling loop B</span>
+        /supply_temp_c = 30.6°C
+        /pressure_bar = 2.9 bar
+      compressed-air  <span>Compressed air</span>
+        /header_pressure_bar = 6.8 bar
+      chiller-2  <span>Chiller 2</span>
+        /state = DEGRADED
+        /capacity_pct = 54%
+        /compressor_temp_c = 96°C (UNCERTAIN)
+    shipping  <span>Shipping</span>
+      pack-out  <span>Pack-out</span>
+        /pumps_per_h = 19/h</pre></details>
+    <details class="gr-alt"><summary>The 14 typed edges the knowledge graph adds</summary><div class="fw-table-wrap" tabindex="0" role="region" aria-label="Typed edges"><table class="fw-table gr-table"><thead><tr><th scope="col">From</th><th scope="col">Edge</th><th scope="col">To</th></tr></thead><tbody><tr><td>CNC cell 1</td><td>feeds</td><td>Assembly line 1</td></tr><tr><td>CNC cell 2</td><td>feeds</td><td>Assembly line 1</td></tr><tr><td>CNC cell 1</td><td>taps into</td><td>Cooling loop A</td></tr><tr><td>Assembly line 1</td><td>taps into</td><td>Compressed air</td></tr><tr><td>Assembly line 1</td><td>requests from</td><td>CNC cell 2</td></tr><tr><td>Assembly line 1</td><td>feeds</td><td>Test stand 2</td></tr><tr><td>Assembly line 1</td><td>feeds</td><td>Test stand 3</td></tr><tr><td>Test stand 2</td><td>gates</td><td>Pack-out</td></tr><tr><td>Test stand 3</td><td>gates</td><td>Pack-out</td></tr><tr><td>Test stand 2</td><td>taps into</td><td>Cooling loop A</td></tr><tr><td>Test stand 3</td><td>taps into</td><td>Cooling loop A</td></tr><tr><td>CNC cell 2</td><td>taps into</td><td>Cooling loop B</td></tr><tr><td>Chiller 2</td><td>feeds</td><td>Cooling loop B</td></tr><tr><td>Sales order 20417</td><td>fulfilled by</td><td>Pack-out</td></tr></tbody></table></div></details>
+    <h3 class="gr-h3">Two controls that come with it</h3>
+    <ul class="gr-brain-static">
+      <li><b>Least privilege per node.</b> An agent&rsquo;s read scope is a set of branches of the graph. A read outside it is refused and logged, and the answer says what it could not see. Untick a scope above to try it. See <a class="cid" href="/controls/#IAM-03">IAM-03</a> and <a class="cid" href="/controls/#OT-03">OT-03</a>.</li>
+      <li><b>Trust a plant server by its fingerprint.</b> The gateway connects to an OPC UA server only after a person approves that server&rsquo;s certificate fingerprint. A changed fingerprint stops the connection until someone approves again. See <a class="cid" href="/controls/#OT-01">OT-01</a>.</li>
+    </ul>
+    <p class="un-credit">Ideas credited to Walker Reynolds (4.0 Solutions), from his December 3, 2026 talk at IoT Texas; his demo ran on simulated data. Meridian is the book&rsquo;s fictional company, and the plant, its 25 topics and their readings are an illustrative fixed snapshot, not a live feed. The walk is real code that runs in your browser on that snapshot. The safety loop stays in the machines&rsquo; own controllers (Ch 15.8).</p>
   </div>
 </section>
 

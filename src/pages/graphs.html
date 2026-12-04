@@ -2,7 +2,7 @@
   <div class="container">
     {{BP_CRUMB}}
     <h1 id="page-title">Knowledge graph, skill graph and the enterprise brain</h1>
-    <p class="lead">Agents act well only when they know what is connected and what they may do. These graphs show both. The brain connects them.</p>
+    <p class="lead">Agents act well only when they know what is connected and what they may do. These graphs show both. The brain connects them. On the plant floor, the knowledge graph <a href="#uns">grows from the live namespace</a>.</p>
   </div>
 </section>
 {{BP_SUBNAV}}
@@ -49,6 +49,29 @@
       <p><b>Limits.</b> Eight questions per visitor per hour. The site shares a daily allowance of model calls that resets at midnight UTC. Your questions are not stored.</p>
     </details>
     <p class="fw-note">Related: the <a href="/architecture/#patterns">graph-grounded agent pattern</a> and controls <a class="cid" href="/controls/#MR-04">MR-04</a> <a class="cid" href="/controls/#PCS-01">PCS-01</a> <a class="cid" href="/controls/#MR-10">MR-10</a>.</p>
+  </div>
+</section>
+
+<section class="section section-paper-2 bp-section" id="uns" aria-labelledby="uns-title">
+  <div class="container">
+    <p class="eyebrow">4 &middot; From namespace to knowledge graph</p>
+    <h2 id="uns-title" class="h-sm">From namespace to knowledge graph</h2>
+    <p class="gr-intro">The book binds the knowledge graph to live records (Ch 03.6.1) and asks it one question: how is this connected to that? On a plant floor the live records are machine readings. Walker Reynolds of 4.0 Solutions showed how the two fit together in his talk &ldquo;The Past, Present, and Future of Knowledge Graphs in Industry&rdquo; at IoT Texas in Richardson, Texas, on December 3, 2026. His ideas, in our words, applied to the book&rsquo;s Meridian pump plant in Monterrey:</p>
+    <ul class="un-ideas">
+      <li><h3>One live namespace</h3><p>A unified namespace (UNS) publishes every reading once, on one topic tree, usually over MQTT: site, area, line, asset, tag. Each value carries a timestamp and a quality flag. Systems subscribe to the tree instead of wiring point to point.</p></li>
+      <li><h3>A plain graph says that, not how</h3><p>Lines between boxes show that two things connect. They do not say whether one feeds, gates or draws on the other. An agent cannot reason along a line that has no meaning.</p></li>
+      <li><h3>The knowledge graph contains the namespace</h3><p>Keep the tree&rsquo;s &ldquo;contains&rdquo; links, then add typed edges across it: feeds, gates, taps into, requests from, fulfilled by. The graph contains the UNS, then adds what a tree cannot say.</p></li>
+      <li><h3>Agents work graph-first</h3><p>Look up the asset. Follow its parent, siblings, children and typed edges. Read only those live topics. Pull maintenance and ERP context. Answer with the evidence: edges followed, topics read. Propose missing edges for a person to approve.</p></li>
+    </ul>
+    <div class="bp-ix" hidden><div data-uns></div></div>
+    <noscript><p class="fw-note">Turn on JavaScript to switch the views and run the agent walk. Its answer to &ldquo;Why is Test stand 3 slow, and what does it affect?&rdquo;, computed when this page was built:</p><div class="gr-answer">{{UNS_NOSCRIPT_ANSWER}}</div></noscript>
+    {{UNS_STATIC}}
+    <h3 class="gr-h3">Two controls that come with it</h3>
+    <ul class="gr-brain-static">
+      <li><b>Least privilege per node.</b> An agent&rsquo;s read scope is a set of branches of the graph. A read outside it is refused and logged, and the answer says what it could not see. Untick a scope above to try it. See <a class="cid" href="/controls/#IAM-03">IAM-03</a> and <a class="cid" href="/controls/#OT-03">OT-03</a>.</li>
+      <li><b>Trust a plant server by its fingerprint.</b> The gateway connects to an OPC UA server only after a person approves that server&rsquo;s certificate fingerprint. A changed fingerprint stops the connection until someone approves again. See <a class="cid" href="/controls/#OT-01">OT-01</a>.</li>
+    </ul>
+    <p class="un-credit">Ideas credited to Walker Reynolds (4.0 Solutions), from his December 3, 2026 talk at IoT Texas; his demo ran on simulated data. Meridian is the book&rsquo;s fictional company, and the plant, its {{UNS_TOPICS}} topics and their readings are an illustrative fixed snapshot, not a live feed. The walk is real code that runs in your browser on that snapshot. The safety loop stays in the machines&rsquo; own controllers (Ch 15.8).</p>
   </div>
 </section>
 
