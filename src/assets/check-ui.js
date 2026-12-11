@@ -251,10 +251,13 @@
             done.className = 'ck-report ck-report-done';
             done.setAttribute('role', 'status');
             done.tabIndex = -1;
-            done.innerHTML =
-              '<p class="eyebrow">Report requested</p>' +
-              '<h3>Your report is on its way.</h3>' +
-              '<p>We delete your email and report from our database as soon as it is sent.</p>';
+            done.innerHTML = x.j.sent
+              ? '<p class="eyebrow">Report sent</p>' +
+                '<h3>Your report has been sent.</h3>' +
+                '<p>We have deleted your email and report from our database.</p>'
+              : '<p class="eyebrow">Report queued</p>' +
+                '<h3>Your report request has been saved.</h3>' +
+                '<p>We will delete your email and report from our database as soon as it is sent.</p>';
             f.replaceWith(done);
             done.focus();
           } else {
