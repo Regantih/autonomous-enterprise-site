@@ -162,15 +162,15 @@ describe('built site', () => {
     }
   });
 
-  it('has Book, Blueprints, Ideas, Speaking & Advisory, About in the header, and Frameworks and Contact in the footer, on every page', () => {
+  it('has Book, Blueprints, Ideas, Research Lab, Take the 2-minute check, Speaking & Advisory, About in the header, and Frameworks, Findings, Check, Lab and Contact in the footer, on every page', () => {
     const labelsOf = (part: string) => [...part.matchAll(/<li><a href="(\/[^"]*)"[^>]*>([^<]+)<\/a><\/li>/g)].map((m) => [m[1], m[2]]);
     for (const p of pages) {
       const h = html(p);
       const nav = h.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)![0];
-      expect(labelsOf(nav), p.out).toEqual([['/book/', 'Book'], ['/blueprints/', 'Blueprints'], ['/ideas/', 'Ideas'], ['/speaking/', 'Speaking &amp; Advisory'], ['/about/', 'About']]);
+      expect(labelsOf(nav), p.out).toEqual([['/book/', 'Book'], ['/blueprints/', 'Blueprints'], ['/ideas/', 'Ideas'], ['/lab/', 'Research Lab'], ['/check/', 'Take the 2-minute check'], ['/speaking/', 'Speaking &amp; Advisory'], ['/about/', 'About']]);
       expect(nav, p.out).not.toMatch(/Frameworks|Contact|\/advisory\//);
-      const footer = labelsOf(h.match(/<footer[\s\S]*?<\/footer>/)![0]).slice(0, 7).map((l) => l[1]);
-      expect(footer, p.out).toEqual(['Book', 'Frameworks', 'Blueprints', 'Ideas', 'Speaking &amp; Advisory', 'About', 'Contact']);
+      const footer = labelsOf(h.match(/<footer[\s\S]*?<\/footer>/)![0]).slice(0, 10).map((l) => l[1]);
+      expect(footer, p.out).toEqual(['Book', 'Frameworks', 'Blueprints', 'Ideas', 'Findings', 'Take the 2-minute check', 'Research Lab', 'Speaking &amp; Advisory', 'About', 'Contact']);
       expect(h, p.out).not.toContain('href="/advisory/"');
     }
   });

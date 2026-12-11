@@ -22,6 +22,8 @@
     try { var s = JSON.parse(sessionStorage.getItem(KEY) || '{}'); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
   }
   function store(s) { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* storage unavailable */ } }
+  function clearStore() { try { sessionStorage.removeItem(KEY); } catch (e) { /* storage unavailable */ } }
+  var DELETE_LINE = 'We delete your information after your conversation is over. If you ask for a report, we delete your email as soon as it is sent. Published Lab posts stay public only if you choose to publish them.';
   function el(tag, attrs, text) {
     var n = document.createElement(tag);
     if (attrs) for (var k in attrs) if (attrs[k] !== null && attrs[k] !== undefined) n.setAttribute(k, attrs[k]);
@@ -66,8 +68,8 @@
     this.form.appendChild(this.input);
     this.form.appendChild(this.send);
     var foot = el('div', { class: 'guide-foot' });
-    var reset = el('button', { class: 'guide-reset', type: 'button' }, 'Start over');
-    this.hint = el('p', { class: 'guide-hint', id: hintId }, 'Press Enter to send. Each step the guide takes is one AI call.');
+    var reset = el('button', { class: 'guide-reset', type: 'button' }, 'End & delete conversation');
+    this.hint = el('p', { class: 'guide-hint', id: hintId }, 'Press Enter to send. ' + DELETE_LINE);
     this.status = el('p', { class: 'visually-hidden', role: 'status' });
     foot.appendChild(this.hint);
     foot.appendChild(reset);
@@ -82,7 +84,7 @@
     });
     reset.addEventListener('click', function () {
       self.s = { messages: [] };
-      self.save();
+      clearStore();
       self.renderAll();
       self.input.focus();
     });
@@ -248,8 +250,12 @@
         }
         self.s.messages.push(m);
         if (d.actions || !d.ok) self.s.actions = true;
-        if (d.done) self.s.done = true;
-        self.save();
+        if (d.done) {
+          self.s.done = true;
+          clearStore();
+        } else {
+          self.save();
+        }
         var old = self.log.querySelector('.guide-actions');
         if (old) old.remove();
         var b = self.renderMessage(m);
@@ -296,6 +302,7 @@
       dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
       dialog.addEventListener('close', function () {
         document.documentElement.classList.remove('guide-open');
+        if (dialog.guide && dialog.guide.s && dialog.guide.s.done) clearStore();
         if (opener && opener.focus) opener.focus();
       });
       dialog.addEventListener('keydown', function (e) {

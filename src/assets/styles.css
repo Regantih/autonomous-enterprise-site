@@ -1363,4 +1363,46 @@ html { scroll-padding-top: calc(var(--header-h) + 0.75rem); }
   .bp-matrix th, .bp-matrix td { padding-inline: 0.5rem; }
   .bp-matrix th[scope="row"] { min-width: 8.5rem; }
 }
-@media print { .sl-row { width: auto; } .sl-lab { position: static; } }
+@media print { .sl-row { width: auto; } .sl-lab { position: static; } .nudge { display: none; } }
+
+/* Slide-in nudge to /check/: bottom-left so it never overlaps the bottom-right guide FAB. */
+.nudge {
+  position: fixed;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 40;
+  max-width: 20rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--line-on-ink);
+  border-top: 3px solid var(--orange);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.nudge.is-in { opacity: 1; transform: translateY(0); }
+.nudge .eyebrow { margin-bottom: 0.35rem; }
+.nudge-text { margin: 0 0 0.85rem; font-size: 0.94rem; color: var(--paper); }
+.nudge .btn { width: 100%; }
+.nudge-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  background: none;
+  border: 0;
+  color: var(--muted-on-ink);
+  font-size: 1.35rem;
+  line-height: 1;
+  padding: 0.25rem 0.4rem;
+  cursor: pointer;
+}
+.nudge-close:hover { color: var(--paper); }
+@media (prefers-reduced-motion: reduce) {
+  .nudge { transform: none; transition: none; }
+}
+@media (max-width: 36rem) {
+  .nudge { left: 0.75rem; right: 0.75rem; bottom: 0.75rem; max-width: none; }
+}

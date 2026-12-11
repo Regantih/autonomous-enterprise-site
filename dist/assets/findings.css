@@ -1,0 +1,124 @@
+/* Findings 01-08 page (/findings/) */
+.fn-jump ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+}
+.fn-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--line-on-ink);
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-size: 0.9rem;
+  color: var(--paper);
+}
+.fn-jump a:hover { border-color: var(--orange); color: var(--orange); }
+.fn-jump span { font-family: var(--font-display); color: var(--orange); font-weight: 700; }
+
+.fn-note {
+  font-size: 0.95rem;
+  color: var(--muted);
+  border-left: 3px solid var(--rule);
+  padding-left: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.fn-item {
+  padding-block: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.fn-item:first-child { border-top: 0; padding-top: 0; }
+
+.fn-num {
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--orange-text);
+  margin-bottom: 0.5rem;
+}
+.fn-item h2 {
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+  margin-bottom: 1rem;
+}
+.fn-summary p { margin-bottom: 0.9rem; }
+
+.fn-deep {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.fn-deep summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--orange-text);
+}
+.fn-deep[open] summary { margin-bottom: 1rem; }
+.fn-deep h4 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin: 1.25rem 0 0.5rem;
+}
+.fn-deep table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  margin: 0.75rem 0 1rem;
+  display: block;
+  overflow-x: auto;
+}
+.fn-deep th, .fn-deep td {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.fn-deep th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  background: var(--paper);
+}
+.fn-deep blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 0 0.5rem 1rem;
+  border-left: 3px solid var(--orange);
+  font-style: italic;
+}
+.fn-deep .cols {
+  columns: 2;
+  column-gap: 1.5rem;
+}
+@media (max-width: 40rem) {
+  .fn-deep .cols { columns: 1; }
+}
+.fn-deep .timeline {
+  list-style: none;
+  padding-left: 0;
+}
+.fn-deep .timeline li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.fn-deep .note {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.fn-meta {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.fn-meta b { color: var(--ink); margin-right: 0.4rem; }
