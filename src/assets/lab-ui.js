@@ -96,6 +96,7 @@
           return;
         }
         if (!x.j.answer) { st.textContent = ''; return; }
+        form.publish.checked = false;
         st.textContent = '';
         out.innerHTML =
           '<p class="lb-yourq"><span>Your question</span>' + esc(text) + '</p>' +
