@@ -372,3 +372,44 @@
     ul.scrollLeft = Math.max(0, li.offsetLeft - ul.offsetLeft - 16);
   });
 })();
+
+/* Soft slide-in nudge to /check/: once per session after 40% scroll or 25s, never on /check/,
+   respects prefers-reduced-motion, uses sessionStorage only. */
+(function () {
+  'use strict';
+  if (typeof location === 'undefined' || /^\/check(\/|$)/.test(location.pathname || '')) return;
+  if (typeof sessionStorage === 'undefined') return;
+  var KEY = 'hle-nudge-v1';
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) { /* storage unavailable */ }
+  var shown = false;
+  var timer = null;
+
+  function show() {
+    if (shown) return;
+    shown = true;
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (window.removeEventListener) window.removeEventListener('scroll', onScroll);
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* storage unavailable */ }
+    if (!document.createElement || !document.body || !document.body.appendChild) return;
+
+    var box = document.createElement('aside');
+    box.className = 'nudge';
+    box.setAttribute('aria-label', '2-minute readiness check');
+    box.innerHTML =
+      '<button type="button" class="nudge-close" aria-label="Dismiss">&times;</button>' +
+      '<p class="eyebrow">2-minute check</p>' +
+      '<p class="nudge-text">How ready is your company for AI agents? Find your L0 to L5 level and biggest gap.</p>' +
+      '<a class="btn btn-primary" href="/check/">Take the 2-minute check</a>';
+    document.body.appendChild(box);
+    box.querySelector('.nudge-close').addEventListener('click', function () { box.remove(); });
+    (window.requestAnimationFrame || setTimeout)(function () { box.classList.add('is-in'); });
+  }
+
+  function onScroll() {
+    var h = document.documentElement.scrollHeight;
+    if (h > 0 && (window.pageYOffset + window.innerHeight) / h >= 0.4) show();
+  }
+
+  timer = setTimeout(show, 25000);
+  window.addEventListener('scroll', onScroll, { passive: true });
+})();

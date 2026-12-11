@@ -55,12 +55,16 @@ Source: The Autonomous Enterprise by Hemanth Reganti (first edition, November 20
 
 ## How to engage the author
 - Book: paperback $59.99 https://www.amazon.com/dp/B0HS8HG6DP ; Kindle $12.99 https://www.amazon.com/dp/B0HS8C4WLL
-- Speaking (keynote, panel, fireside chat, workshop; in person in Dallas–Fort Worth or virtual): /speaking/#speaking on the Speaking & Advisory page, or /contact
+- Speaking (keynote, panel, fireside chat, workshop; in person anywhere or virtual): /speaking/#speaking on the Speaking & Advisory page, or /contact
 - Advisory for leadership teams (autonomy readiness assessment, governance and guardrail design, operating-model changes, business case and 30-month roadmap): /speaking/#advisory on the Speaking & Advisory page, or /contact
 - Both pages have the intake agent that fills in a request card. /advisory now redirects to /speaking/#advisory.
 
 ## Where things are on this site
-- Header: Book, Blueprints, Ideas, Speaking & Advisory, About, and the "Talk to the book" button (goes to /contact).
+- Header: Book, Blueprints, Ideas, Research Lab (/lab), Take the 2-minute check (/check), Speaking & Advisory, About, and the "Talk to the book" button (goes to /talk).
+- Eight numbered findings from the book: /findings (findings 01 to 08).
+- 2-minute readiness check: /check (8 browser-scored questions on the five decisions, L0 to L5 level and biggest gap, plus an optional emailed report).
+- Research Lab: /lab (Workers AI answers grounded only in this book knowledge and findings 01 to 08, with an opt-in moderated public board).
+- Privacy: we delete your information after your conversation is over; if you ask for a report, we delete your email as soon as it is sent; published Lab posts stay public only if you choose to publish them.
 - Frameworks: /frameworks (linked from /book and the footer). Contact and press kit: /contact (footer).
 - Models: /blueprints/models, every model family in the book and where it fits in the architecture.
 - Graphs: /blueprints/graphs, a knowledge graph of sample payables data, a skill graph, the enterprise brain, and "From namespace to knowledge graph" at /blueprints/graphs/#uns (unified namespace, typed edges, graph-first agents on the illustrative Meridian pump plant).

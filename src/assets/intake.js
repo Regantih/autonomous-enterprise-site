@@ -67,9 +67,9 @@
         '<div class="ik-row"><label class="visually-hidden" for="ik-text">Your message to the intake agent</label>' +
         '<input id="ik-text" class="ik-text" type="text" maxlength="' + MAX + '" autocomplete="off" placeholder="For example: I run a CFO summit in March">' +
         '<button type="button" class="pill pill-dark ik-send">Send</button></div>' +
-        '<p class="ik-meter" aria-live="off">Each reply is one AI call. Nothing is stored until you send the card.</p></div>' +
+        '<p class="ik-meter" aria-live="off">We delete your information after your conversation is over. If you ask for a report, we delete your email as soon as it is sent. Published Lab posts stay public only if you choose to publish them.</p></div>' +
       '<section class="ik-card" aria-labelledby="ik-card-t"><h3 id="ik-card-t">What I&rsquo;ve captured</h3><p class="ik-card-sub"></p><dl class="ik-fields"></dl>' +
-        '<div class="ik-consent"><input type="checkbox" id="ik-consent"> <label for="ik-consent">Send these details to Hemanth so he can reply by email. I agree.</label></div>' +
+        '<div class="ik-consent"><input type="checkbox" id="ik-consent"> <label for="ik-consent">Send only these card details to Hemanth so he can follow up by email. I agree.</label></div>' +
         '<button type="button" class="btn btn-dark ik-submit">Send to Hemanth</button><p class="ik-status" role="status"></p></section>' +
     '</div>';
   root.hidden = false;
