@@ -45,7 +45,8 @@ describe('lib/lab grounding and rules', () => {
   });
 
   it('catches invented figures via labUngrounded', () => {
-    expect(labUngrounded('Use 5 steps and L3 autonomy with $50,000 limit.')).toEqual([]);
+    expect(labSystemPrompt()).not.toContain('## Agent operations team (page /blueprints/team/');
+    expect(labUngrounded('Use 5 steps and L3 autonomy with 620 interfaces and USD 520,000.')).toEqual([]);
     expect(labUngrounded('Expect 87% savings and $999,432 per year.')).toContain('87%');
   });
 

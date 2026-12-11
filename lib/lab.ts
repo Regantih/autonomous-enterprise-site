@@ -106,7 +106,7 @@ function buildLabKnowledge(): { context: string; numbers: Set<string>; percents:
   );
   parts.push('TERMS THE BOOK USES\n' + GLOSSARY.map(([a, b]) => `- ${a}: ${b}`).join('\n'));
   // Include the book knowledge pack (agent-knowledge.md portion before the huge team appendix so prompt stays focused).
-  const bookPack = KNOWLEDGE.split('\n## Agent operations team (from /blueprints/team)')[0].trim();
+  const bookPack = KNOWLEDGE.split('\n## Agent operations team (')[0].trim();
   parts.push('BOOK KNOWLEDGE PACK\n' + bookPack);
   parts.push(
     'Note: numbers about Meridian Industries, "the illustrative company" and "the illustrative plan" come from the book\'s fictional, illustrative company.',
