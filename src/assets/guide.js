@@ -48,6 +48,7 @@
     this.s = load();
     if (!Array.isArray(this.s.messages)) this.s.messages = [];
     this.busy = false;
+    this.epoch = 0;
     this.id = 'g' + (++uid);
     this.build();
     this.renderAll();
@@ -83,6 +84,9 @@
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); self.ask(self.input.value); }
     });
     reset.addEventListener('click', function () {
+      self.epoch++;
+      self.busy = false;
+      self.status.textContent = '';
       self.s = { messages: [] };
       clearStore();
       self.renderAll();
@@ -221,6 +225,7 @@
 
   Guide.prototype.request = function () {
     var self = this;
+    var epoch = this.epoch;
     this.busy = true;
     this.lock();
     var dots = el('div', { class: 'msg msg-guide msg-typing', 'aria-hidden': 'true' });
@@ -233,6 +238,7 @@
       .catch(function () { return { ok: false, message: 'The guide is offline: the network call failed.' }; })
       .then(function (d) {
         dots.remove();
+        if (epoch !== self.epoch) return;
         self.busy = false;
         self.status.textContent = '';
         var m;
