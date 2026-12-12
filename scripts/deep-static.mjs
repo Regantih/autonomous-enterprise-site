@@ -90,6 +90,17 @@ export const DEEP_CHAPTERS = [
     bookBase: 'Ch 05, 22, 25, 29',
     hasLab: false,
   },
+  {
+    num: '09',
+    slug: 'unlearning',
+    path: '/deep/unlearning/',
+    short: 'Unlearning',
+    title: 'What leaders must unlearn',
+    summary: 'Why unlearning beats learning in an agent-run company, nine legacy habits that break with agents, a five-step team method, and an eight-statement self-check.',
+    bookBase: 'Ch 01, 04, 06, 21, 24, 25',
+    hasLab: true,
+    labLabel: '8-statement unlearning self-check',
+  },
 ];
 
 export const FINDING_DEEP_MAP = {
@@ -137,7 +148,7 @@ export function deepPager(slug) {
   const next = idx < DEEP_CHAPTERS.length - 1 ? DEEP_CHAPTERS[idx + 1] : null;
   const prevHtml = prev
     ? `<a class="dp-pager-link" href="${prev.path}"><span class="dp-pager-dir">Previous chapter</span><strong>${prev.num}. ${esc(prev.short)}</strong></a>`
-    : `<a class="dp-pager-link" href="/deep/"><span class="dp-pager-dir">Track overview</span><strong>All 8 chapters</strong></a>`;
+    : `<a class="dp-pager-link" href="/deep/"><span class="dp-pager-dir">Track overview</span><strong>All 9 chapters</strong></a>`;
   const nextHtml = next
     ? `<a class="dp-pager-link dp-pager-next" href="${next.path}"><span class="dp-pager-dir">Next chapter</span><strong>${next.num}. ${esc(next.short)}</strong></a>`
     : `<a class="dp-pager-link dp-pager-next" href="/check/"><span class="dp-pager-dir">Apply what you learned</span><strong>Take the 2-minute check</strong></a>`;

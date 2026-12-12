@@ -49,7 +49,7 @@ test('check-deep: built /deep/ pages pass all quality and number rules', () => {
     path.join(ROOT, 'dist'),
     path.join(ROOT, 'content', 'agent-knowledge.md'),
   );
-  assert.equal(report.length, 8);
+  assert.equal(report.length, 9);
   for (const row of report) {
     assert.equal(row.ok, true, `${row.slug} should pass`);
     assert.ok(row.words >= 1800 && row.words <= 3000, `${row.slug} word count ${row.words} outside 1800-3000`);

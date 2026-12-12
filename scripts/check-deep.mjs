@@ -56,6 +56,9 @@ export const SOURCE_NUMBER_ALLOWLIST = {
   'owasp.org': ['01', '06', '10'],
   '2302.12173': ['2023'],
   '100/2': ['100', '2', '2025'],
+  'global.oup.com': ['1981'],
+  '0090-2616': ['1984'],
+  'penguinrandomhouse.com': ['1970'],
 };
 
 // Small structural/ordinal/example integers and ratios that are not empirical claims

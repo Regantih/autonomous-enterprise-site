@@ -96,9 +96,9 @@ export const PAGES = [
   },
   {
     src: 'deep.html', out: 'deep/index.html', path: '/deep/', nav: 'DEEP', deep: 'hub',
-    title: 'Agents in Production: Eight Deep Dives | Human-Led Enterprise',
+    title: 'Agents in Production: Nine Deep Dives | Human-Led Enterprise',
     description:
-      'An eight-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, with live browser and Workers AI labs.',
+      'A nine-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, with live browser and Workers AI labs.',
     sitemap: true, priority: '0.9',
   },
   ...DEEP_CHAPTERS.map((ch) => ({
@@ -540,7 +540,7 @@ export function build() {
             : page.deep
               ? `<link rel="stylesheet" href="${assetUrl('deep.css')}">\n` +
                 (page.deep === 'inside-an-llm' ? `<script src="${assetUrl('deep-bpe.js')}" defer></script>\n` : '') +
-                (['inside-an-llm', 'knowledge', 'guardrails-and-red-teaming'].includes(page.deep) ? `<script src="${assetUrl('deep-labs.js')}" defer></script>\n` : '')
+                (['inside-an-llm', 'knowledge', 'guardrails-and-red-teaming', 'unlearning'].includes(page.deep) ? `<script src="${assetUrl('deep-labs.js')}" defer></script>\n` : '')
               : '',
       NAV_SPEAKING: page.nav === 'SPEAKING' ? ' aria-current="page"' : '',
       NAV_IDEAS: page.nav === 'IDEAS' ? ' aria-current="page"' : '',

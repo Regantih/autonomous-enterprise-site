@@ -272,6 +272,69 @@
     });
   }
 
+  // 5. Unlearning Self-Check (/deep/unlearning/) — browser-only, stores nothing.
+  function mountUnlearningCheck(host) {
+    var items = [
+      { id: 'u1', habit: 'Approving every step', text: 'Managers still sign off manually on routine, low-risk items that stay inside clear limits.' },
+      { id: 'u2', habit: 'Measuring hours & headcount', text: 'Team scorecards reward hours worked or team size rather than completed outcomes and reversal rate.' },
+      { id: 'u3', habit: 'One-test certainty', text: 'We treat one happy-path demo or unit test as proof that an AI agent is ready for production.' },
+      { id: 'u4', habit: 'Trusting fluency', text: 'Reviewers accept well-written AI summaries without verifying cited live record IDs.' },
+      { id: 'u5', habit: 'Owning silos, not decisions', text: 'Cross-system agent actions have no single named business owner in an enterprise registry.' },
+      { id: 'u6', habit: 'Stuffing context', text: 'Our teams paste entire policy binders or raw folders into prompts instead of curating minimal facts.' },
+      { id: 'u7', habit: 'Agents over simple rules', text: 'We reach for a language model on tasks where a deterministic rule, formula or solver would be exact.' },
+      { id: 'u8', habit: 'Hiding mistakes', text: 'Staff quietly fix bad AI drafts by hand instead of logging edits and reversals into an evaluation set.' },
+    ];
+    var choices = [
+      { val: 0, label: 'Rarely (0)' },
+      { val: 1, label: 'Sometimes (1)' },
+      { val: 2, label: 'Often (2)' },
+      { val: 3, label: 'Always (3)' },
+    ];
+    var wrap = document.createElement('div');
+    var rows = items.map(function (it, idx) {
+      var opts = choices.map(function (c) {
+        return '<label class="dp-uc-opt"><input type="radio" name="' + it.id + '" value="' + c.val + '"' + (c.val === 1 ? ' checked' : '') + '><span>' + esc(c.label) + '</span></label>';
+      }).join('');
+      return '<fieldset class="dp-uc-item"><legend><span class="dp-uc-num">' + (idx + 1) + '.</span> ' + esc(it.text) + '</legend><div class="dp-uc-opts">' + opts + '</div></fieldset>';
+    }).join('');
+
+    wrap.innerHTML =
+      '<div class="dp-lab-head"><h3>Self-check: 8 habits to unlearn</h3>' +
+      '<p>Rate how often each statement is true in your team today (0 = Rarely, 3 = Always). Score updates live in your browser.</p></div>' +
+      '<div class="dp-uc-list">' + rows + '</div>' +
+      '<div class="dp-lab-out" id="dp-uc-out" aria-live="polite"></div>' +
+      '<p class="dp-lab-privacy">' + esc(PRIVACY_LINE) + ' This self-check runs entirely in your browser and sends nothing over the network.</p>';
+
+    host.textContent = '';
+    host.appendChild(wrap);
+    var out = document.getElementById('dp-uc-out');
+
+    function score() {
+      var total = 0;
+      var high = [];
+      for (var k = 0; k < items.length; k++) {
+        var sel = wrap.querySelector('input[name="' + items[k].id + '"]:checked');
+        var v = sel ? Number(sel.value) : 0;
+        total += v;
+        if (v >= 2) high.push(items[k].habit + ' (' + v + '/3)');
+      }
+      var band =
+        total <= 6
+          ? 'Strong unlearning discipline: your team already governs by limits, evidence and open reversal logs.'
+          : total <= 14
+            ? 'In transition: several legacy habits are still running alongside new agent work. Pick two high-scoring habits to retire in shadow mode this quarter.'
+            : 'High unlearning priority: legacy manual habits are likely slowing adoption or creating rubber-stamp risk. Start with one habit, name it openly, run side by side and retire it explicitly.';
+      out.innerHTML =
+        '<div class="dp-lab-panel"><h4>Unlearning score: ' + total + ' / 24</h4>' +
+        '<p>' + esc(band) + '</p>' +
+        (high.length ? '<p class="muted"><b>Top habits to unlearn first:</b> ' + esc(high.join(', ')) + '.</p>' : '') +
+        '</div>';
+    }
+
+    wrap.addEventListener('change', score);
+    score();
+  }
+
   var nodes = document.querySelectorAll('[data-deep-lab]');
   for (var i = 0; i < nodes.length; i++) {
     var kind = nodes[i].getAttribute('data-deep-lab');
@@ -279,5 +342,6 @@
     else if (kind === 'sample') mountSample(nodes[i]);
     else if (kind === 'retrieve') mountRetrieve(nodes[i]);
     else if (kind === 'injection') mountInjection(nodes[i]);
+    else if (kind === 'unlearning-check') mountUnlearningCheck(nodes[i]);
   }
 })();
