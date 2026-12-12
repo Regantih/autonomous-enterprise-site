@@ -50,7 +50,7 @@
     <p>This also solves cross-system segregation of duties. Classic ERP checks inspect one user inside one application; they miss a chain where a procurement agent onboards a vendor, an ERP agent creates the supplier master and a treasury agent builds a payment run. Distinct agent identities plus gateway policy checks expose and block toxic multi-agent chains before they execute.</p>
 
     <h2>One tool call end to end: an eight-step storyboard</h2>
-    <p>Follow one illustrative Meridian tool call—proposing a credit memo on overdue invoice INV-2026-4418—through the tool gateway and MCP server.</p>
+    <p>Follow one illustrative Meridian tool call—proposing a credit memo on overdue invoice <code>INV-2026-4418</code>—through the tool gateway and MCP server.</p>
 
     <figure class="dp-figure">
       <svg viewBox="0 0 760 440" role="img" aria-label="Numbered eight-step storyboard of a governed Meridian MCP tool call with delegated token, idempotency key, policy check, and retry handling">
@@ -167,7 +167,7 @@
     <p>For external supplier or customer agents calling in (B2A, Book Ch 10 and Ch 23), the catalog publishes a narrow, filtered tool list—never tolerating brittle screen scraping. Every external call carries the verified identity of the counterparty company, passes the same credit, price and allocation checks as an EDI order, and starts in a synthetic sandbox for 2 to 4 weeks (illustrative) before earning read or bounded-action trust tiers (T0 to T3). Anonymous external agents receive public information only.</p>
 
     <h2>Retiring brittle bots instead of wrapping them</h2>
-    <p>Teams are often tempted to wrap an existing screen-scraping bot as an MCP tool so an agent can drive a legacy UI. Resist that shortcut unless no interface exists and a human gate sits on every action. Screen bots break silently whenever a button shifts. At Meridian, the transformation plan retires 12 screen-bot flows alongside 81 other obsolete or duplicate interfaces (93 retirements out of 620, illustrative). Count a retirement only when the old flow is switched off, users confirm no shadow workaround replaced it, and the business outcome holds for two quarters.</p>
+    <p>Teams are often tempted to wrap an existing screen-scraping bot as an MCP tool so an agent can drive a legacy UI. Resist that shortcut unless no interface exists and a human gate sits on every action. Screen bots break silently whenever a button shifts. At Meridian, the transformation plan retires 12 fragile bot flows alongside 31 obsolete reports, 22 duplicate feeds and 28 links to retired systems (93 retirements out of 620, illustrative). Count a retirement only when the old flow is switched off, users confirm no shadow workaround replaced it, and the business outcome holds for two quarters.</p>
 
     <div class="dp-box">
       <h2>Key takeaways</h2>

@@ -77,8 +77,9 @@ test('check-deep: rejects prices, banned names, 742, page counts and unbacked nu
   assert.equal(validateDeepHtml(baseHtml('The book has 742 entries.'), { slug: 'test', knowledgeNumbers, isChapter: false }).ok, false);
   assert.equal(validateDeepHtml(baseHtml('A report of 120 pages.'), { slug: 'test', knowledgeNumbers, isChapter: false }).ok, false);
 
-  // Unbacked / invented number
+  // Unbacked / invented number (including after words containing "sources" like "resources")
   assert.equal(validateDeepHtml(baseHtml('Teams saw 4872 incidents.'), { slug: 'test', knowledgeNumbers, isChapter: false }).ok, false);
+  assert.equal(validateDeepHtml(baseHtml('Structured resources had 4872 incidents.'), { slug: 'test', knowledgeNumbers, isChapter: false }).ok, false);
 
   // Source-backed number passes ONLY when source is cited on the page
   assert.equal(

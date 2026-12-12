@@ -44,7 +44,7 @@ export const SOURCE_NUMBER_ALLOWLIST = {
   '2309.07597': ['2023', '768'],
   'modelcontextprotocol.io': ['2.0'],
   'rfc8693': ['8693', '2020'],
-  'rfc9110': ['9110', '429', '503', '504', '2022'],
+  'rfc9110': ['9110', '403', '429', '503', '504', '2022'],
   'jsonrpc.org': ['2.0'],
   '2210.03629': ['2023'],
   '2309.02427': ['2024'],
@@ -161,9 +161,9 @@ export function validateDeepHtml(html, opts) {
   }
 
   // 4. Numbers in prose must be backed by knowledge file, page's Sources allowlist, or structural allowlist.
-  const prose = stripForProseAnalysis(html);
-  // Remove citation section itself (years/arXiv IDs live there) before checking prose numbers.
-  const proseWithoutSources = prose.replace(/Sources[\s\S]*$/i, '');
+  // Remove the Sources section element before stripping tags so words like "resources" never truncate prose.
+  const htmlWithoutSources = html.replace(/<section[^>]*data-deep-sources[^>]*>[\s\S]*?<\/section>/gi, ' ');
+  const proseWithoutSources = stripForProseAnalysis(htmlWithoutSources);
   const sourceAllowed = extractSourceAllowlist(html);
   const proseNumbers = extractNumbers(proseWithoutSources);
   const unbacked = new Set();
