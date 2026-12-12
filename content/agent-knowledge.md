@@ -54,7 +54,7 @@ Source: The Autonomous Enterprise by Hemanth Reganti (first edition, November 20
 - "The person who approves an agent's actions may not change the agent's limits, instructions or tools." (Ch 22)
 
 ## How to engage the author
-- Book: paperback $59.99 https://www.amazon.com/dp/B0HS8HG6DP ; Kindle $12.99 https://www.amazon.com/dp/B0HS8C4WLL
+- Book: paperback https://www.amazon.com/dp/B0HS8HG6DP ; Kindle https://www.amazon.com/dp/B0HS8C4WLL (do not quote prices)
 - Speaking (keynote, panel, fireside chat, workshop; in person anywhere or virtual): /speaking/#speaking on the Speaking & Advisory page, or /contact
 - Advisory for leadership teams (autonomy readiness assessment, governance and guardrail design, operating-model changes, business case and 30-month roadmap): /speaking/#advisory on the Speaking & Advisory page, or /contact
 - Both pages have the intake agent that fills in a request card. /advisory now redirects to /speaking/#advisory.

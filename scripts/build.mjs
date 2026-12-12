@@ -318,13 +318,10 @@ function jsonLd() {
         '@type': 'Book',
         bookFormat: 'https://schema.org/Paperback',
         isbn: '9798142205612',
-        
-        offers: { '@type': 'Offer', price: '59.99', priceCurrency: 'USD', url: AMAZON_PAPERBACK, availability: 'https://schema.org/InStock' },
       },
       {
         '@type': 'Book',
         bookFormat: 'https://schema.org/EBook',
-        offers: { '@type': 'Offer', price: '12.99', priceCurrency: 'USD', url: AMAZON_KINDLE, availability: 'https://schema.org/InStock' },
       },
     ],
   };
