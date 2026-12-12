@@ -322,7 +322,11 @@
         total <= 6
           ? 'Strong unlearning discipline: your team already governs by limits, evidence and open reversal logs.'
           : total <= 14
-            ? 'In transition: several legacy habits are still running alongside new agent work. Pick two high-scoring habits to retire in shadow mode this quarter.'
+            ? high.length >= 2
+              ? 'In transition: several legacy habits are still running alongside new agent work. Pick two of the high-scoring habits below to retire in shadow mode this quarter.'
+              : high.length === 1
+                ? 'In transition: several legacy habits still appear occasionally, with one clear priority below to retire in shadow mode this quarter.'
+                : 'In transition: legacy habits still appear occasionally across the team. Pick one recurring habit to test in shadow mode and retire explicitly this quarter.'
             : 'High unlearning priority: legacy manual habits are likely slowing adoption or creating rubber-stamp risk. Start with one habit, name it openly, run side by side and retire it explicitly.';
       out.innerHTML =
         '<div class="dp-lab-panel"><h4>Unlearning score: ' + total + ' / 24</h4>' +
