@@ -101,6 +101,17 @@ export const DEEP_CHAPTERS = [
     hasLab: true,
     labLabel: '8-statement unlearning self-check',
   },
+  {
+    num: '10',
+    slug: 'small-models',
+    path: '/deep/small-models/',
+    short: 'Small models',
+    title: 'Tune a small model, from scratch',
+    summary: 'Weights, LoRA, QLoRA, and distillation from first principles, a live browser memory calculator, the true ownership cost, and the leader rule for when to tune.',
+    bookBase: 'Ch 04, 06, 22, 23, 25',
+    hasLab: true,
+    labLabel: 'LoRA/QLoRA memory calculator + self-check',
+  },
 ];
 
 export const FINDING_DEEP_MAP = {
@@ -148,7 +159,7 @@ export function deepPager(slug) {
   const next = idx < DEEP_CHAPTERS.length - 1 ? DEEP_CHAPTERS[idx + 1] : null;
   const prevHtml = prev
     ? `<a class="dp-pager-link" href="${prev.path}"><span class="dp-pager-dir">Previous chapter</span><strong>${prev.num}. ${esc(prev.short)}</strong></a>`
-    : `<a class="dp-pager-link" href="/deep/"><span class="dp-pager-dir">Track overview</span><strong>All 9 chapters</strong></a>`;
+    : `<a class="dp-pager-link" href="/deep/"><span class="dp-pager-dir">Track overview</span><strong>All 10 chapters</strong></a>`;
   const nextHtml = next
     ? `<a class="dp-pager-link dp-pager-next" href="${next.path}"><span class="dp-pager-dir">Next chapter</span><strong>${next.num}. ${esc(next.short)}</strong></a>`
     : `<a class="dp-pager-link dp-pager-next" href="/check/"><span class="dp-pager-dir">Apply what you learned</span><strong>Take the 2-minute check</strong></a>`;

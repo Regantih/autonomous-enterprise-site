@@ -1,0 +1,358 @@
+<section class="page-head" aria-labelledby="page-title">
+  <div class="container">
+    {{DEEP_CRUMB}}
+    <p class="eyebrow">Chapter 10 of 10 &middot; Agents in production</p>
+    <h1 id="page-title">Tune a small model, from scratch</h1>
+    <p class="lead">Fine-tuning sounds mysterious until you build the mechanics from first principles. This chapter explains weights, LoRA, QLoRA, and distillation in plain English, lets you compute real memory numbers in your browser, and sets the leadership rule for when tuning pays and when it creates risk. By Hemanth Reganti, Alumnus of Harvard Business School.</p>
+  </div>
+</section>
+{{DEEP_SUBNAV}}
+
+<section class="section">
+  <div class="container narrow dp-article">
+
+    <h2>1. The big picture: context vs. weights</h2>
+    <p>Every enterprise team hits the same fork in the road. A frontier model works in a pilot, but it is slow, costly at high volume, or misses your exact output format. Someone asks: should we tune our own small model?</p>
+    <p>Start with one clean distinction. <strong>Context</strong> changes what the model reads at run time. <strong>Tuning</strong> changes the numbers stored inside the model itself.</p>
+    <p>When you change a prompt or retrieve a document, the model weights stay frozen. The model reads your notes, answers the request, and forgets them on the next call. When you tune a model, you update its weights so the new behavior lives inside the model file.</p>
+    <p>Teams customize language models in three ways:</p>
+    <ol>
+      <li><strong>Context and retrieval.</strong> You pass instructions, examples, and live retrieved records in the prompt. Use this for facts that change, role-restricted records, and broad reasoning tasks.</li>
+      <li><strong>Tuning (fine-tuning, LoRA, QLoRA).</strong> You update model weights on a labelled dataset of inputs and desired outputs. Use this for a narrow, stable skill—such as strict classification, extraction, or structured formatting—when an evaluation shows context alone falls short.</li>
+      <li><strong>Distillation.</strong> A large teacher model generates labels or probability targets, and a small student model trains to imitate that teacher. Use this when a frontier model already solves the narrow task well, but you need lower latency, lower serving cost, or on-premise deployment.</li>
+    </ol>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 220" role="img" aria-label="Three-step comparison storyboard: Context and retrieval for live facts, Tuning for narrow stable skills, and Distillation to compress a large teacher into a small student">
+        <title>Storyboard: Three ways to customize a language model</title>
+        <desc>Step 1: Context and retrieval keeps weights frozen and injects live facts into the prompt. Step 2: Tuning updates weights on clean labelled pairs for narrow stable tasks. Step 3: Distillation uses a large teacher to train a fast small student.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="220" rx="6"/>
+
+        <rect class="dp-svg-box" x="20" y="24" width="224" height="172" rx="5"/>
+        <circle class="dp-svg-badge" cx="44" cy="48" r="13"/><text class="dp-svg-badge-text" x="44" y="53">1</text>
+        <text class="dp-svg-title" x="66" y="53">Context &amp; retrieval</text>
+        <text class="dp-svg-text" x="34" y="82">Weights stay frozen.</text>
+        <text class="dp-svg-text" x="34" y="102">Prompt carries live facts</text>
+        <text class="dp-svg-text" x="34" y="120">and role-filtered records.</text>
+        <text class="dp-svg-text" x="34" y="148">Wins for: changing facts,</text>
+        <text class="dp-svg-text" x="34" y="166">policies, ERP data.</text>
+
+        <line class="dp-svg-arrow" x1="244" y1="110" x2="262" y2="110"/>
+        <polygon class="dp-svg-arrow-head" points="262,105 270,110 262,115"/>
+
+        <rect class="dp-svg-box-accent" x="270" y="24" width="224" height="172" rx="5"/>
+        <circle class="dp-svg-badge" cx="294" cy="48" r="13"/><text class="dp-svg-badge-text" x="294" y="53">2</text>
+        <text class="dp-svg-title" x="316" y="53">Tuning (LoRA / QLoRA)</text>
+        <text class="dp-svg-text" x="284" y="82">Weights change via</text>
+        <text class="dp-svg-text" x="284" y="102">small trainable adapters</text>
+        <text class="dp-svg-text" x="284" y="120">on clean labelled pairs.</text>
+        <text class="dp-svg-text" x="284" y="148">Wins for: narrow, stable</text>
+        <text class="dp-svg-text" x="284" y="166">formats &amp; classifiers.</text>
+
+        <line class="dp-svg-arrow" x1="494" y1="110" x2="512" y2="110"/>
+        <polygon class="dp-svg-arrow-head" points="512,105 520,110 512,115"/>
+
+        <rect class="dp-svg-box-ink" x="520" y="24" width="220" height="172" rx="5"/>
+        <circle class="dp-svg-badge" cx="544" cy="48" r="13"/><text class="dp-svg-badge-text" x="544" y="53">3</text>
+        <text class="dp-svg-title-inv" x="566" y="53">Distillation</text>
+        <text class="dp-svg-text-inv" x="534" y="82">Large teacher labels</text>
+        <text class="dp-svg-text-inv" x="534" y="102">or scores examples;</text>
+        <text class="dp-svg-text-inv" x="534" y="120">small student learns it.</text>
+        <text class="dp-svg-text-inv" x="534" y="148">Wins for: speed, cost,</text>
+        <text class="dp-svg-text-inv" x="534" y="166">on-prem deployment.</text>
+      </svg>
+      <figcaption>Context injects facts at run time; tuning and distillation write narrow skills into model weights.</figcaption>
+    </figure>
+
+    <h2>2. From scratch: weights, training, and why full fine-tuning costs so much</h2>
+    <p>A language model is a stack of large number grids called <strong>matrices</strong>. Each number inside a matrix is a <strong>weight</strong>, also called a parameter. A 2B model stores roughly two billion weights. A 7B model stores roughly seven billion weights.</p>
+    <p>When text enters the model, the model turns tokens into vectors of numbers. Each layer multiplies those vectors by its weight matrices to predict the next token. Training adjusts those weights so the model makes better predictions on your task.</p>
+    <p>Every training step repeats three plain actions:</p>
+    <ol>
+      <li><strong>Measure the error (loss).</strong> The model predicts an answer for a training example. You compare the prediction against the right answer and compute a single error score called the loss.</li>
+      <li><strong>Find the direction (gradient).</strong> Calculus tells you, for every single weight, whether nudging that weight up or down would lower the loss. That direction and size is the gradient.</li>
+      <li><strong>Update the weight.</strong> An optimizer such as AdamW nudges every weight a tiny step in the direction that reduces error, while tracking a running average of past steps so updates stay smooth.</li>
+    </ol>
+    <p>Here is why <strong>full fine-tuning</strong> is heavy on GPU memory. You do not store only the weights. For every trainable weight, mixed-precision AdamW also stores its gradient, a high-precision master copy, and two optimizer running averages. That adds up to roughly 16 bytes per parameter before you even count activations or batch data.</p>
+
+    <details class="dp-curious">
+      <summary>For the curious: why mixed-precision AdamW needs 16 bytes per trainable parameter</summary>
+      <p>In standard 16-bit mixed-precision training (bf16 or fp16) with AdamW, each trainable parameter requires five numbers in GPU memory:</p>
+      <code class="dp-formula">2 B (bf16 weight) + 2 B (bf16 gradient) + 4 B (fp32 master copy) + 4 B (Adam mean m) + 4 B (Adam variance v) = 16 bytes / param</code>
+      <p>For a 7B parameter model, <code>7 &times; 10^9 &times; 16 bytes</code> exceeds 104 GiB just for static model and optimizer state—before activations, attention buffers, or batch size. That is why full fine-tuning of even a modest 7B model overflows a single 40GB or 80GB GPU.</p>
+    </details>
+
+    <h2>3. LoRA from scratch: freeze W, learn two thin matrices</h2>
+    <p>Full fine-tuning updates every weight in every matrix. In 2021, Edward Hu and co-authors introduced <strong>LoRA</strong> (Low-Rank Adaptation, arXiv:2106.09685). Their key insight is simple: when you adapt a pre-trained model to a narrow task, the needed change to a weight matrix has low intrinsic rank. You do not need to edit all millions of entries independently.</p>
+    <p>LoRA freezes the original weight matrix <code>W</code>. Next to <code>W</code>, it adds two very thin matrices: <code>A</code> and <code>B</code>. Matrix <code>A</code> shrinks the input from width <code>k</code> down to a small rank <code>r</code> (for example, <code>r = 8</code> or <code>r = 16</code>). Matrix <code>B</code> expands it back from <code>r</code> to output width <code>d</code>.</p>
+    <p>During training, <code>W</code> never changes. Only <code>A</code> and <code>B</code> receive gradients and optimizer states. At the start of training, <code>B</code> is set to zero so the adapter starts as a clean no-op and does not break the base model. After training, you can even add <code>B &times; A</code> directly into <code>W</code> so serving adds zero extra latency.</p>
+    <p>In the original LoRA paper, adapting a 175B GPT-class model with Adam cut trainable parameters by 10,000 times and reduced GPU memory requirements by 3 times while matching or beating full fine-tuning quality.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 250" role="img" aria-label="Four-step LoRA storyboard showing input vector x passing through frozen weight matrix W in parallel with thin trainable matrices A and B, then summing Wx plus BAx">
+        <title>Storyboard: How LoRA works inside one linear layer</title>
+        <desc>Step 1: Input vector x enters the layer. Step 2: Frozen base matrix W (d by k) computes Wx without gradients. Step 3: Parallel thin adapter A (r by k) and B (d by r) compute BAx with far fewer trainable weights. Step 4: Output adds Wx + BAx.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="250" rx="6"/>
+
+        <rect class="dp-svg-box" x="18" y="82" width="128" height="92" rx="5"/>
+        <circle class="dp-svg-badge" cx="38" cy="104" r="12"/><text class="dp-svg-badge-text" x="38" y="109">1</text>
+        <text class="dp-svg-title" x="58" y="109">Input x</text>
+        <text class="dp-svg-text" x="30" y="136">Token vector</text>
+        <text class="dp-svg-text" x="30" y="154">of width k.</text>
+
+        <path class="dp-svg-arrow" d="M 146 112 L 182 112 L 182 64 L 204 64"/>
+        <polygon class="dp-svg-arrow-head" points="204,59 212,64 204,69"/>
+        <path class="dp-svg-arrow" d="M 146 144 L 182 144 L 182 186 L 204 186"/>
+        <polygon class="dp-svg-arrow-head" points="204,181 212,186 204,191"/>
+
+        <rect class="dp-svg-box-ink" x="212" y="20" width="320" height="88" rx="5"/>
+        <circle class="dp-svg-badge" cx="234" cy="42" r="12"/><text class="dp-svg-badge-text" x="234" y="47">2</text>
+        <text class="dp-svg-title-inv" x="254" y="47">Frozen base matrix W (d &times; k)</text>
+        <text class="dp-svg-text-inv" x="226" y="72">Pre-trained weights stay locked.</text>
+        <text class="dp-svg-text-inv" x="226" y="90">No gradients. No Adam state. Outputs Wx.</text>
+
+        <rect class="dp-svg-box-accent" x="212" y="132" width="146" height="96" rx="5"/>
+        <circle class="dp-svg-badge" cx="234" cy="154" r="12"/><text class="dp-svg-badge-text" x="234" y="159">3</text>
+        <text class="dp-svg-title" x="254" y="159">Thin A (r &times; k)</text>
+        <text class="dp-svg-text" x="224" y="186">Trainable. Shrinks</text>
+        <text class="dp-svg-text" x="224" y="204">k down to rank r.</text>
+
+        <line class="dp-svg-arrow" x1="358" y1="180" x2="378" y2="180"/>
+        <polygon class="dp-svg-arrow-head" points="378,175 386,180 378,185"/>
+
+        <rect class="dp-svg-box-accent" x="386" y="132" width="146" height="96" rx="5"/>
+        <text class="dp-svg-title" x="398" y="159">Thin B (d &times; r)</text>
+        <text class="dp-svg-text" x="398" y="186">Trainable. Expands</text>
+        <text class="dp-svg-text" x="398" y="204">r back to width d.</text>
+
+        <path class="dp-svg-arrow" d="M 532 64 L 564 64 L 564 112 L 584 112"/>
+        <polygon class="dp-svg-arrow-head" points="584,107 592,112 584,117"/>
+        <path class="dp-svg-arrow" d="M 532 180 L 564 180 L 564 144 L 584 144"/>
+        <polygon class="dp-svg-arrow-head" points="584,139 592,144 584,149"/>
+
+        <rect class="dp-svg-box" x="592" y="76" width="150" height="104" rx="5"/>
+        <circle class="dp-svg-badge" cx="614" cy="98" r="12"/><text class="dp-svg-badge-text" x="614" y="103">4</text>
+        <text class="dp-svg-title" x="634" y="103">Sum output</text>
+        <text class="dp-svg-text" x="604" y="130">h = Wx + BAx</text>
+        <text class="dp-svg-text" x="604" y="150">Can merge W + BA</text>
+        <text class="dp-svg-text" x="604" y="166">after training.</text>
+      </svg>
+      <figcaption>LoRA freezes the large base matrix W and trains only the narrow bottleneck matrices A and B.</figcaption>
+    </figure>
+
+    <details class="dp-curious">
+      <summary>For the curious: exact LoRA equation and parameter count</summary>
+      <p>For a frozen weight matrix <code>W</code> of shape <code>d &times; k</code> and rank <code>r &lt;&lt; min(d, k)</code>, LoRA computes:</p>
+      <code class="dp-formula">h = Wx + (alpha / r) &times; B(Ax)   where A is (r &times; k) and B is (d &times; r)</code>
+      <p>A full matrix stores <code>d &times; k</code> weights. The LoRA pair stores <code>r &times; (k + d)</code> weights. For example, if <code>d = 2048</code>, <code>k = 2048</code>, and <code>r = 16</code>, full tuning updates <code>4,194,304</code> weights while LoRA updates only <code>16 &times; 4096 = 65,536</code> weights—under 2% of that matrix.</p>
+    </details>
+
+    <h2>4. QLoRA from scratch: 4-bit NF4 quantization</h2>
+    <p>LoRA slashes optimizer memory, yet the frozen base weights <code>W</code> still sit in GPU memory at 2 bytes per parameter (16-bit). In 2023, Tim Dettmers and co-authors introduced <strong>QLoRA</strong> (arXiv:2305.14314), showing how to store frozen <code>W</code> in 4-bit precision while training LoRA adapters in 16-bit.</p>
+    <p><strong>Quantization</strong> means rounding continuous numbers onto a small, fixed grid so each number needs fewer bits. Picture a ruler marked only at four ticks: <code>-1.0</code>, <code>-0.3</code>, <code>+0.3</code>, and <code>+1.0</code>. A weight of <code>0.26</code> rounds to the nearest tick, <code>+0.3</code>, and stores just a 2-bit index instead of a full 16-bit float. Four bits give 16 grid levels instead of 65,536.</p>
+    <p>QLoRA combines three concrete ideas from Dettmers et al. (2023):</p>
+    <ol>
+      <li><strong>4-bit NormalFloat (NF4).</strong> Pre-trained neural weights follow a bell curve centered near zero. NF4 places more of its 16 grid ticks near zero and fewer in the tails, so each bucket holds an equal share of weights.</li>
+      <li><strong>Double quantization.</strong> Quantized blocks need small scaling factors to map integers back to real numbers. QLoRA quantizes those scaling factors too, saving extra memory per parameter.</li>
+      <li><strong>Paged optimizers.</strong> When a long sequence causes a temporary GPU memory spike, paged optimizers spill optimizer states smoothly to CPU memory and page them back, preventing out-of-memory crashes.</li>
+    </ol>
+    <p>During each forward and backward pass, QLoRA dequantizes one layer of <code>W</code> to 16-bit on the fly, computes gradients for the 16-bit LoRA adapters <code>A</code> and <code>B</code>, and discards the temporary 16-bit copy of <code>W</code>. In Dettmers et al. (2023), this cut memory enough to tune a 65B parameter model on a single 48GB GPU while preserving full 16-bit task performance.</p>
+
+    <h2>5. Distillation from scratch: big teacher, small student</h2>
+    <p>Sometimes you do not have thousands of human-written labels, yet a large frontier model already handles your narrow task well. <strong>Knowledge distillation</strong>, formalized by Geoffrey Hinton, Oriol Vinyals, and Jeff Dean (2015, arXiv:1503.02531), transfers that capability from a large teacher model to a small student model.</p>
+    <p>In its classic form, the teacher runs over training inputs and produces soft probability distributions across possible answers. Those soft targets carry richer signal than a single hard label—they show which wrong answers are close and which are far. In modern enterprise workflows, teams also use synthetic distillation: the teacher generates and verifies labelled training pairs, humans audit a sample, and the small student trains on those verified pairs.</p>
+    <p>Distillation is now standard inside major open-weight releases too. In the Gemma 2 technical report (arXiv:2408.00118), the authors trained the 2B and 9B models using knowledge distillation instead of plain next-token prediction, helping small models compete with models 2 to 3 times larger.</p>
+
+    <h2>6. Interactive lab: LoRA and QLoRA memory calculator</h2>
+    <p>Do not guess whether a model fits on your GPU. Pick a real open-weight model preset below—each dimension comes directly from the official technical report or <code>config.json</code>—or type custom dimensions. Every number updates live in your browser.</p>
+
+    <div class="dp-lab" data-deep-lab="lora-calc">
+      <noscript><p>Turn on JavaScript to run the live LoRA and QLoRA parameter and memory calculator in your browser.</p></noscript>
+    </div>
+
+    <details class="dp-curious">
+      <summary>For the curious: exact formulas used by every line of the calculator</summary>
+      <p>Let <code>d</code> be hidden size, <code>m</code> intermediate MLP size, <code>L</code> layers, <code>H</code> attention heads, <code>H_kv</code> key-value heads, <code>d_h</code> head dimension, and <code>V</code> vocabulary size:</p>
+      <code class="dp-formula">Base params per layer = d(H&middot;d_h) + 2d(H_kv&middot;d_h) + (H&middot;d_h)d + 3dm</code>
+      <code class="dp-formula">Total base params P = L &times; (layer params) + norms + (1 if tied else 2) &times; V &times; d</code>
+      <code class="dp-formula">Trainable LoRA params P_lora = L &times; sum_p [ r &times; (d_in(p) + d_out(p)) ]</code>
+      <code class="dp-formula">Full fine-tuning (AdamW) = 16 &times; P bytes   |   LoRA = 2P + 16P_lora   |   QLoRA = 0.5P + 16P_lora</code>
+      <p>Memory values convert bytes to GiB by dividing by <code>1024^3</code>. Estimates intentionally exclude activation memory, KV cache, batch buffers, and quantization metadata (double quantization adds roughly 0.127 bits/param per Dettmers et al., 2023).</p>
+    </details>
+
+    <h2>7. The cost truth: cheap to train, expensive to own</h2>
+    <p>Leaders often hear a striking GPU headline and assume custom models are nearly free. Consider one anecdotal benchmark (a reported course example, not verified): QLoRA at rank 16 on a 2B model trained about 20.8M parameters (about 0.9% of the model) in about 1.4 hours on one A100 40GB GPU for about three dollars, on 14,048 grounded Q&amp;A pairs.</p>
+    <p>Even when the compute run costs almost nothing, the GPU bill is the smallest line item in production. The real enterprise cost lives in five ongoing obligations:</p>
+
+    <div class="dp-table-wrap">
+      <table class="dp-table">
+        <caption>Cheap to train, expensive to own: where real small-model cost lives</caption>
+        <thead>
+          <tr>
+            <th scope="col">Cost driver</th>
+            <th scope="col">Training run</th>
+            <th scope="col">Ongoing ownership reality</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>(a) Dataset curation</strong></td>
+            <td>One export of examples.</td>
+            <td>Cleaning, deduplicating, redacting PII, labelling edge cases, and refreshing examples whenever business rules shift.</td>
+          </tr>
+          <tr>
+            <td><strong>(b) Evaluation suites</strong></td>
+            <td>Checking training loss.</td>
+            <td>Building and maintaining a held-out golden set, regression tests, and adversarial cases before every release.</td>
+          </tr>
+          <tr>
+            <td><strong>(c) Model-risk re-validation</strong></td>
+            <td>Not triggered in a sandbox.</td>
+            <td>Every tuned weight file is a new model version requiring backtests, approval sign-off, version pinning, and audit documentation.</td>
+          </tr>
+          <tr>
+            <td><strong>(d) Serving &amp; monitoring</strong></td>
+            <td>One rented GPU for an hour.</td>
+            <td>Dedicated inference GPUs, autoscaling, failover, latency SLAs, drift alerts, and a tested rollback path.</td>
+          </tr>
+          <tr>
+            <td><strong>(e) Permission boundaries</strong></td>
+            <td>Often overlooked in demos.</td>
+            <td>Any record baked into weights loses row-level access control. A model trained on restricted data can leak it to unauthorized users.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>8. The leader decision rule: when to tune, and what never to tune</h2>
+    <p>Treat fine-tuning as a deliberate engineering commitment, never a default reflex. Tune a small model <strong>only when all five conditions hold</strong>:</p>
+    <ol>
+      <li><strong>The task is narrow and stable.</strong> Think document classification, structured field extraction, intent routing, or strict format conversion—not open-ended strategy.</li>
+      <li><strong>Volume, latency, cost, or on-premise rules justify hosting.</strong> You have enough traffic or data-residency constraints to pay back the serving and operations overhead.</li>
+      <li><strong>An evaluation proves context alone fails.</strong> You tested prompt engineering and retrieval first on a golden set, and measured a clear gap in accuracy, speed, or unit cost.</li>
+      <li><strong>A clean, permission-safe labelled dataset exists.</strong> You have verified input-output pairs and a held-out test set that no one peeks at during training.</li>
+      <li><strong>A named owner will re-validate every change.</strong> One team owns the adapter, pins versions, runs backtests, and re-validates on each data or base-model update.</li>
+    </ol>
+    <p><strong>Never tune on raw ERP records.</strong> ERP records change every day, while model weights freeze a snapshot of the past. Worse, training mixes data across user roles and breaks row-level security. Keep live facts in retrieval indexes and your enterprise knowledge graph (Chapter 03), where every query respects live permissions and effective dates.</p>
+    <p>Finally, place every tuned small model under formal <strong>model-risk controls</strong> (Book, Ch 22 and Ch 23): register the base model and adapter hash in the agent registry, require backtests on the golden set before promotion, pin production versions, and keep one-click rollback to the prior version or baseline model.</p>
+
+    <h2>9. Meridian storyboard (illustrative): invoice-line classification</h2>
+    <p>Follow Meridian Industries (illustrative case from <cite>The Autonomous Enterprise</cite>) as its accounts payable and platform teams decide whether to tune a small 2B model for invoice-line classification—and draw a hard line on what they refuse to put into weights.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 410" role="img" aria-label="Six-step illustrative Meridian storyboard showing evaluation gap on invoice-line classification, building a clean dataset and golden set, QLoRA tuning a 2B model, pinning with rollback, and refusing to tune on the general ledger">
+        <title>Storyboard: Meridian Industries tunes a 2B invoice-line classifier (illustrative)</title>
+        <desc>Step 1: Eval shows frontier model is accurate but too slow and costly at scale. Step 2: Team curates clean labelled invoice-line examples without restricted vendor data. Step 3: Team freezes a held-out golden set for backtesting. Step 4: QLoRA tunes a 2B classifier and passes the readiness gate. Step 5: Platform pins version hash and keeps instant rollback. Step 6: Leader refuses request to tune weights on live general ledger tables.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="410" rx="6"/>
+
+        <rect class="dp-svg-box" x="20" y="24" width="224" height="162" rx="5"/>
+        <circle class="dp-svg-badge" cx="44" cy="48" r="13"/><text class="dp-svg-badge-text" x="44" y="53">1</text>
+        <text class="dp-svg-title" x="66" y="53">Prove the gap</text>
+        <text class="dp-svg-text" x="34" y="80">Eval shows prompt + RAG</text>
+        <text class="dp-svg-text" x="34" y="98">misses strict cost-center</text>
+        <text class="dp-svg-text" x="34" y="116">tags and runs too slow</text>
+        <text class="dp-svg-text" x="34" y="134">on 108,000 exceptions.</text>
+        <text class="dp-svg-text" x="34" y="158">(Illustrative Meridian)</text>
+
+        <line class="dp-svg-arrow" x1="244" y1="105" x2="262" y2="105"/>
+        <polygon class="dp-svg-arrow-head" points="262,100 270,105 262,110"/>
+
+        <rect class="dp-svg-box" x="270" y="24" width="224" height="162" rx="5"/>
+        <circle class="dp-svg-badge" cx="294" cy="48" r="13"/><text class="dp-svg-badge-text" x="294" y="53">2</text>
+        <text class="dp-svg-title" x="316" y="53">Build clean dataset</text>
+        <text class="dp-svg-text" x="284" y="80">AP leads clean historical</text>
+        <text class="dp-svg-text" x="284" y="98">line descriptions, strip</text>
+        <text class="dp-svg-text" x="284" y="116">PII and bank details, and</text>
+        <text class="dp-svg-text" x="284" y="134">verify tax/category codes.</text>
+
+        <line class="dp-svg-arrow" x1="494" y1="105" x2="512" y2="105"/>
+        <polygon class="dp-svg-arrow-head" points="512,100 520,105 512,110"/>
+
+        <rect class="dp-svg-box-accent" x="520" y="24" width="220" height="162" rx="5"/>
+        <circle class="dp-svg-badge" cx="544" cy="48" r="13"/><text class="dp-svg-badge-text" x="544" y="53">3</text>
+        <text class="dp-svg-title" x="566" y="53">Lock golden set</text>
+        <text class="dp-svg-text" x="534" y="80">Hold out real edge cases</text>
+        <text class="dp-svg-text" x="534" y="98">for backtests. Train a</text>
+        <text class="dp-svg-text" x="534" y="116">2B QLoRA adapter and</text>
+        <text class="dp-svg-text" x="534" y="134">score against baseline.</text>
+
+        <path class="dp-svg-arrow" d="M 630 186 L 630 212 L 132 212 L 132 228"/>
+        <polygon class="dp-svg-arrow-head" points="127,228 132,236 137,228"/>
+
+        <rect class="dp-svg-box" x="20" y="236" width="224" height="154" rx="5"/>
+        <circle class="dp-svg-badge" cx="44" cy="260" r="13"/><text class="dp-svg-badge-text" x="44" y="265">4</text>
+        <text class="dp-svg-title" x="66" y="265">Pin &amp; rollback</text>
+        <text class="dp-svg-text" x="34" y="292">Register exact adapter</text>
+        <text class="dp-svg-text" x="34" y="310">version in agent registry.</text>
+        <text class="dp-svg-text" x="34" y="328">Keep instant fallback to</text>
+        <text class="dp-svg-text" x="34" y="346">frontier model on drift.</text>
+
+        <line class="dp-svg-arrow" x1="244" y1="313" x2="262" y2="313"/>
+        <polygon class="dp-svg-arrow-head" points="262,308 270,313 262,318"/>
+
+        <rect class="dp-svg-box" x="270" y="236" width="224" height="154" rx="5"/>
+        <circle class="dp-svg-badge" cx="294" cy="260" r="13"/><text class="dp-svg-badge-text" x="294" y="265">5</text>
+        <text class="dp-svg-title" x="316" y="265">Re-validate quarterly</text>
+        <text class="dp-svg-text" x="284" y="292">When chart of accounts</text>
+        <text class="dp-svg-text" x="284" y="310">changes, owner retrains,</text>
+        <text class="dp-svg-text" x="284" y="328">re-runs model-risk gate,</text>
+        <text class="dp-svg-text" x="284" y="346">and logs approval.</text>
+
+        <line class="dp-svg-arrow" x1="494" y1="313" x2="512" y2="313"/>
+        <polygon class="dp-svg-arrow-head" points="512,308 520,313 512,318"/>
+
+        <rect class="dp-svg-box-ink" x="520" y="236" width="220" height="154" rx="5"/>
+        <circle class="dp-svg-badge" cx="544" cy="260" r="13"/><text class="dp-svg-badge-text" x="544" y="265">6</text>
+        <text class="dp-svg-title-inv" x="566" y="265">What they refused</text>
+        <text class="dp-svg-text-inv" x="534" y="292">Refused to tune weights</text>
+        <text class="dp-svg-text-inv" x="534" y="310">on the live general ledger</text>
+        <text class="dp-svg-text-inv" x="534" y="328">or vendor master. Live</text>
+        <text class="dp-svg-text-inv" x="534" y="346">facts stay in retrieval.</text>
+      </svg>
+      <figcaption>Illustrative Meridian Industries storyboard: tune a 2B model for a narrow, evaluated classification skill; refuse to bake live general-ledger facts into weights.</figcaption>
+    </figure>
+
+    <p>Notice what made Meridian&rsquo;s project work. The team did not celebrate the training script. They built the clean dataset, locked the golden evaluation set, wired instant rollback, assigned one owner for quarterly re-validation, and said no when a stakeholder asked to fine-tune directly on the general ledger.</p>
+
+    <h2>10. Self-check: should you tune a small model?</h2>
+    <p>Score one candidate use case against the seven statements below. This check runs entirely in your browser and stores nothing.</p>
+
+    <div class="dp-lab" data-deep-lab="small-models-check">
+      <noscript><p>Turn on JavaScript to score the 7-statement small-model readiness self-check in your browser.</p></noscript>
+    </div>
+
+    <div class="dp-box">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Context and retrieval inject live facts while keeping weights frozen; tuning and distillation write narrow, stable skills into weights.</li>
+        <li>Full fine-tuning needs roughly 16 bytes per parameter for mixed-precision AdamW; LoRA freezes <code>W</code> and trains thin <code>A</code> and <code>B</code> adapters; QLoRA stores frozen <code>W</code> in 4-bit NF4.</li>
+        <li>The GPU bill is small, while dataset curation, evals, model-risk re-validation, serving, and permission boundaries drive the real ownership cost.</li>
+        <li>Tune only when the task is narrow and stable, an eval proves context fails, a clean dataset exists, and an owner will re-validate every version. Never tune on raw ERP records.</li>
+      </ul>
+    </div>
+
+    <div class="dp-box">
+      <h2>In the book</h2>
+      <ul>
+        <li><strong>Chapter 04:</strong> Model portfolio design, choosing the simplest engine that works, and small-model routing vs. frontier models.</li>
+        <li><strong>Chapter 06:</strong> Golden evaluation sets, regression gates, and proving a model change actually improved outcomes.</li>
+        <li><strong>Chapter 22 &amp; Chapter 23:</strong> Model-risk controls, version pinning, data permission boundaries, and safe rollback in production.</li>
+      </ul>
+    </div>
+
+    <section class="dp-sources" data-deep-sources aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources</h2>
+      <ol>
+        <li>Hemanth Reganti, <cite>The Autonomous Enterprise</cite> (first edition, November 2026), Chapters 04, 06, 22, 23 and 25.</li>
+        <li>Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, and Weizhu Chen, &ldquo;LoRA: Low-Rank Adaptation of Large Language Models,&rdquo; 2021, <a href="https://arxiv.org/abs/2106.09685" rel="noopener" target="_blank">arXiv:2106.09685</a>.</li>
+        <li>Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, and Luke Zettlemoyer, &ldquo;QLoRA: Efficient Finetuning of Quantized LLMs,&rdquo; 2023, <a href="https://arxiv.org/abs/2305.14314" rel="noopener" target="_blank">arXiv:2305.14314</a>.</li>
+        <li>Geoffrey Hinton, Oriol Vinyals, and Jeff Dean, &ldquo;Distilling the Knowledge in a Neural Network,&rdquo; 2015, <a href="https://arxiv.org/abs/1503.02531" rel="noopener" target="_blank">arXiv:1503.02531</a>.</li>
+        <li>Gemma Team, &ldquo;Gemma 2: Improving Open Language Models at a Practical Size,&rdquo; 2024 (Tables 1 &amp; 2 for 2B model dimensions and distillation), <a href="https://arxiv.org/abs/2408.00118" rel="noopener" target="_blank">arXiv:2408.00118</a>.</li>
+        <li>Official open-weight model configuration files used in the calculator: <a href="https://huggingface.co/Qwen/Qwen2.5-3B/blob/main/config.json" rel="noopener" target="_blank">Qwen2.5-3B config.json</a>, <a href="https://huggingface.co/Qwen/Qwen2.5-7B/blob/main/config.json" rel="noopener" target="_blank">Qwen2.5-7B config.json</a>, and <a href="https://huggingface.co/allenai/OLMo-2-1124-7B/blob/main/config.json" rel="noopener" target="_blank">OLMo-2-1124-7B config.json</a>.</li>
+        <li>Anecdotal training-cost note (a reported course example, not verified): QLoRA rank 16 on a 2B model training about 20.8M parameters (about 0.9%) in about 1.4 hours on one A100 40GB GPU on 14,048 grounded Q&amp;A pairs.</li>
+      </ol>
+    </section>
+
+  </div>
+</section>
+{{DEEP_PAGER}}
