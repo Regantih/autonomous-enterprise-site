@@ -105,9 +105,20 @@
       ids = merged;
     }
 
+    var strictDecoder = new TextDecoder('utf-8', { fatal: true });
     var tokens = ids.map(function (id) {
       var u8 = idToBytes[id];
-      return { id: id, text: decoder.decode(u8), bytes: u8.length };
+      var text;
+      try {
+        text = strictDecoder.decode(u8);
+      } catch (_err) {
+        var parts = [];
+        for (var b = 0; b < u8.length; b++) {
+          parts.push('<0x' + u8[b].toString(16).toUpperCase().padStart(2, '0') + '>');
+        }
+        text = parts.join('');
+      }
+      return { id: id, text: text, bytes: u8.length };
     });
     var words = src.trim() ? src.trim().split(/\s+/).length : 0;
     return {
