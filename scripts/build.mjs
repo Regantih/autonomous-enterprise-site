@@ -318,7 +318,7 @@ function jsonLd() {
         '@type': 'Book',
         bookFormat: 'https://schema.org/Paperback',
         isbn: '9798142205612',
-        numberOfPages: 742,
+        
         offers: { '@type': 'Offer', price: '59.99', priceCurrency: 'USD', url: AMAZON_PAPERBACK, availability: 'https://schema.org/InStock' },
       },
       {
