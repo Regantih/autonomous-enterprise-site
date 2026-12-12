@@ -27,6 +27,9 @@ export const BANNED_NAMES = [
   'Google',
   'AWS',
   'Azure',
+  'Vizuara',
+  'Maven',
+  'Gen Academy',
 ];
 
 // Numbers that appear in specific cited primary sources linked on the page's Sources section.
@@ -59,6 +62,11 @@ export const SOURCE_NUMBER_ALLOWLIST = {
   'global.oup.com': ['1981'],
   '0090-2616': ['1984'],
   'penguinrandomhouse.com': ['1970'],
+  '2106.09685': ['2106.09685', '2021', '10000', '3', '175'],
+  '2305.14314': ['2305.14314', '2023', '4', '16', '48', '65', '65536', '0.127', '104', '40', '80'],
+  '1503.02531': ['1503.02531', '2015'],
+  '2408.00118': ['2408.00118', '2024', '2', '9'],
+  'reported course example': ['16', '20.8', '0.9', '1.4', '40', '14048'],
 };
 
 // Small structural/ordinal/example integers and ratios that are not empirical claims

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkDeepDist, extractKnowledgeNumbers, validateDeepHtml } from '../scripts/check-deep.mjs';
@@ -49,7 +50,7 @@ test('check-deep: built /deep/ pages pass all quality and number rules', () => {
     path.join(ROOT, 'dist'),
     path.join(ROOT, 'content', 'agent-knowledge.md'),
   );
-  assert.equal(report.length, 9);
+  assert.equal(report.length, 10);
   for (const row of report) {
     assert.equal(row.ok, true, `${row.slug} should pass`);
     assert.ok(row.words >= 1800 && row.words <= 3000, `${row.slug} word count ${row.words} outside 1800-3000`);
@@ -68,7 +69,7 @@ test('check-deep: rejects prices, banned names, 742, page counts and unbacked nu
   assert.equal(validateDeepHtml(baseHtml('Costs USD 250 monthly.'), { slug: 'test', knowledgeNumbers, isChapter: false }).ok, false);
 
   // Banned names
-  for (const banned of ['SAP', 'MIT', 'Sloan', 'Apress', 'GoingVC', 'Hark', 'Copilot']) {
+  for (const banned of ['SAP', 'MIT', 'Sloan', 'Apress', 'GoingVC', 'Hark', 'Copilot', 'Vizuara', 'Maven', 'Gen Academy']) {
     const res = validateDeepHtml(baseHtml(`We integrated ${banned} here.`), { slug: 'test', knowledgeNumbers, isChapter: false });
     assert.equal(res.ok, false, `Expected banned name ${banned} to fail`);
   }
@@ -274,4 +275,54 @@ test('POST /api/deep/injection validates inputs, preserves $$ literally, and blo
   assert.equal(data.guarded.blocked, true);
   assert.ok(data.guarded.reasons.length >= 1);
   assert.match(data.guarded.finalOutput, /Blocked by deterministic output check/);
+});
+
+// --- 6. Pure JS LoRA / QLoRA calculator (src/assets/deep-lora.js) ---
+
+test('deep-lora: matches hand-computed Gemma 2 2B and Qwen2.5 7B parameter and memory values', () => {
+  const sandbox = {};
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'src', 'assets', 'deep-lora.js'), 'utf8'), sandbox);
+  const lora = sandbox.AE.lora;
+
+  assert.ok(lora.PRESETS.length >= 3);
+  const gemma = lora.PRESETS.find((p) => p.id === 'gemma-2-2b');
+  assert.ok(gemma, 'Expected gemma-2-2b preset');
+
+  // Hand-computed Gemma 2 2B at rank 16 across all 7 linear projections
+  const gRes = lora.calculate({
+    ...gemma,
+    rank: 16,
+    precision: 'nf4',
+    projections: ['q', 'k', 'v', 'o', 'gate', 'up', 'down'],
+  });
+  assert.equal(gRes.nonEmbeddingParams, 2024517888);
+  assert.equal(gRes.embeddingParams, 590118912);
+  assert.equal(gRes.totalParams, 2614636800);
+  // Per-layer LoRA params: q(69632)+k(53248)+v(53248)+o(69632)+gate(184320)+up(184320)+down(184320) = 798720
+  assert.equal(gRes.loraPerLayer, 798720);
+  assert.equal(gRes.loraParams, 26 * 798720);
+  assert.equal(gRes.bytes.frozenBase, 2614636800 * 0.5);
+  assert.equal(gRes.bytes.fullFt, 2614636800 * 16);
+  assert.equal(gRes.bytes.lora, 2614636800 * 2 + 20766720 * 16);
+  assert.equal(gRes.bytes.qlora, 2614636800 * 0.5 + 20766720 * 16);
+
+  // Hand-computed Qwen2.5 7B at rank 8 on attention projections only (q, k, v, o)
+  const qwen = lora.PRESETS.find((p) => p.id === 'qwen25-7b');
+  assert.ok(qwen, 'Expected qwen25-7b preset');
+  const qRes = lora.calculate({
+    ...qwen,
+    rank: 8,
+    precision: 'fp16',
+    projections: ['q', 'k', 'v', 'o'],
+  });
+  // q: 8*(3584+3584)=57344, k: 8*(3584+512)=32768, v: 32768, o: 57344 -> 180224/layer
+  assert.equal(qRes.loraPerLayer, 180224);
+  assert.equal(qRes.loraParams, 28 * 180224);
+  assert.equal(qRes.bytes.frozenBase, qRes.totalParams * 2);
+
+  // Empty projections -> 0 trainable LoRA parameters
+  const emptyRes = lora.calculate({ ...gemma, rank: 16, precision: 'nf4', projections: [] });
+  assert.equal(emptyRes.loraParams, 0);
+  assert.equal(emptyRes.bytes.qlora, emptyRes.bytes.frozenBase);
 });

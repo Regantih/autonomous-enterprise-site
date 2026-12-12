@@ -96,9 +96,9 @@ export const PAGES = [
   },
   {
     src: 'deep.html', out: 'deep/index.html', path: '/deep/', nav: 'DEEP', deep: 'hub',
-    title: 'Agents in Production: Nine Deep Dives | Human-Led Enterprise',
+    title: 'Agents in Production: Ten Deep Dives | Human-Led Enterprise',
     description:
-      'A nine-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, with live browser and Workers AI labs.',
+      'A ten-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning with LoRA and QLoRA.',
     sitemap: true, priority: '0.9',
   },
   ...DEEP_CHAPTERS.map((ch) => ({
@@ -487,7 +487,7 @@ export function build() {
   for (const f of readdirSync(join(SRC, 'static'))) cpSync(join(SRC, 'static', f), join(DIST, f), { recursive: true });
 
   const layout = read(join(SRC, 'partials', 'layout.html'));
-  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', 'check-core.js', 'check-ui.js', 'check.css', 'lab-ui.js', 'lab.css', 'findings.css', 'deep.css', 'deep-bpe.js', 'deep-labs.js', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
+  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', 'check-core.js', 'check-ui.js', 'check.css', 'lab-ui.js', 'lab.css', 'findings.css', 'deep.css', 'deep-bpe.js', 'deep-lora.js', 'deep-labs.js', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
 
   const bpVars = blueprintVars(join(SRC, 'assets'));
   const recording = writeRecording();
@@ -540,7 +540,8 @@ export function build() {
             : page.deep
               ? `<link rel="stylesheet" href="${assetUrl('deep.css')}">\n` +
                 (page.deep === 'inside-an-llm' ? `<script src="${assetUrl('deep-bpe.js')}" defer></script>\n` : '') +
-                (['inside-an-llm', 'knowledge', 'guardrails-and-red-teaming', 'unlearning'].includes(page.deep) ? `<script src="${assetUrl('deep-labs.js')}" defer></script>\n` : '')
+                (page.deep === 'small-models' ? `<script src="${assetUrl('deep-lora.js')}" defer></script>\n` : '') +
+                (['inside-an-llm', 'knowledge', 'guardrails-and-red-teaming', 'unlearning', 'small-models'].includes(page.deep) ? `<script src="${assetUrl('deep-labs.js')}" defer></script>\n` : '')
               : '',
       NAV_SPEAKING: page.nav === 'SPEAKING' ? ' aria-current="page"' : '',
       NAV_IDEAS: page.nav === 'IDEAS' ? ' aria-current="page"' : '',

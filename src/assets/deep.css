@@ -558,6 +558,114 @@
   cursor: pointer;
 }
 
+/* LoRA / QLoRA calculator */
+.dp-lc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.dp-lc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.dp-lc-field select,
+.dp-lc-field input[type="number"] {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.94rem;
+}
+.dp-lc-source {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 0 0 0.85rem;
+}
+.dp-lc-fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.65rem 0.85rem;
+  margin: 0 0 0.85rem;
+  background: var(--paper);
+}
+.dp-lc-fieldset legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0 0.25rem;
+  color: var(--ink);
+}
+.dp-lc-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.95rem;
+  margin-top: 0.35rem;
+}
+.dp-lc-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.dp-lc-dims {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.85rem;
+  background: var(--paper);
+}
+.dp-lc-dims summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.dp-lc-dims-grid { margin-top: 0.75rem; margin-bottom: 0; }
+.dp-lc-tied { justify-content: flex-end; padding-bottom: 0.45rem; }
+.dp-lc-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+.dp-lc-stat {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.dp-lc-stat span {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.dp-lc-stat strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.dp-lc-stat small {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.dp-lc-stat.is-highlight {
+  border-color: var(--orange);
+  border-left-width: 4px;
+  background: #fff7f2;
+}
+.dp-lc-stat.is-highlight strong { color: var(--orange-text); }
+.dp-lc-note {
+  margin-top: 0.65rem;
+  font-size: 0.85rem;
+}
+
 @media (max-width: 30rem) {
   .dp-pager-next { text-align: left; }
   .dp-figure { padding: 0.75rem; }
