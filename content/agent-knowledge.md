@@ -1,5 +1,5 @@
 # Knowledge pack for the "Talk to the book" guide
-Source: The Autonomous Enterprise by Hemanth Reganti (first edition, November 2026; 31 chapters, 742 pages). Use only what is here. Numbers about Meridian Industries are illustrative (a fictional company that runs through the book).
+Source: The Autonomous Enterprise by Hemanth Reganti (first edition, November 2026; 31 chapters). Use only what is here. Numbers about Meridian Industries are illustrative (a fictional company that runs through the book).
 
 ## Core idea (Book, Ch 01)
 - Human-led, agent-operated: people set intent, own outcomes and decide where not to automate; agents operate inside the harness, within the limits humans set.

@@ -1,0 +1,222 @@
+<section class="page-head" aria-labelledby="page-title">
+  <div class="container">
+    {{DEEP_CRUMB}}
+    <p class="eyebrow">Chapter 05 of 09 &middot; Agents in production</p>
+    <h1 id="page-title">Memory, workflows and triggers</h1>
+    <p class="lead">An agent that forgets what it checked five seconds ago loops forever; an agent that remembers unverified noise drifts silently. Here is how production systems structure memory, run the four loops inside a completion contract, choose orchestration patterns and wake on events or schedules. By Hemanth Reganti, Alumnus of Harvard Business School.</p>
+  </div>
+</section>
+{{DEEP_SUBNAV}}
+
+<section class="section">
+  <div class="container narrow dp-article">
+
+    <h2>Why memory is a control surface, not a scratchpad</h2>
+    <p>Agent memory is the structured state an agent holds within a task or carries across tasks so it can track progress, apply policies and avoid repeating work. In plain words, memory is what the agent keeps on its desk right now versus what it files in the cabinet for next week. Think of an accounts payable specialist: the active folder on the desk holds today's invoice and receipt, while the shared policy binder holds how Meridian handles damaged shipments.</p>
+    <p>In <cite>The Autonomous Enterprise</cite> (Chapter 05.4) and in cognitive agent research such as Sumers et al. (2024, CoALA), production memory splits into four distinct types—each with its own retention and write rules:</p>
+
+    <div class="dp-table-wrap">
+      <table class="dp-table">
+        <thead>
+          <tr><th scope="col">Memory type</th><th scope="col">What it stores</th><th scope="col">Lifetime</th><th scope="col">Who may write</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Working memory</th><td>Current goal, step history, tool results, open checks</td><td>One task run (ephemeral)</td><td>Agent loop via harness</td></tr>
+          <tr><th scope="row">Episodic memory</th><td>Prior resolved cases, exceptions and human override outcomes</td><td>Months to years (audited)</td><td>Harness after commit/review</td></tr>
+          <tr><th scope="row">Semantic memory</th><td>Company policies, product facts, knowledge graph, curated wiki</td><td>Versioned, long-lived</td><td>Human-approved release pipeline</td></tr>
+          <tr><th scope="row">Procedural memory</th><td>Skills, prompt templates, tool schemas and escalation playbooks</td><td>Versioned, pinned</td><td>Build and skill pipeline only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Notice the sharp governance boundary in the rightmost column. An agent writes freely only to its own short-lived working memory. It never edits its own procedural memory (instructions, limits or tools) and never writes directly into authoritative semantic memory without a human approval gate. Leaving long-term memory open to unguarded agent writes invites memory poisoning: one bad case or one injected email can corrupt every future run.</p>
+
+    <h2>The four loops and the completion contract</h2>
+    <p>Demos often implement an agent as one open-ended <code>while (true)</code> loop—the classic ReAct cycle of reason, act and observe (Yao et al., 2023). In production, an unbounded loop is a runaway cost and risk machine. If a tool returns an unexpected error or a supplier email is ambiguous, an unconstrained agent will keep calling tools until it exhausts your token budget or invents a shortcut.</p>
+    <p>Chapter 05 of <cite>The Autonomous Enterprise</cite> structures production agent execution around <strong>four nested loops</strong>—each operating at a different cadence and authority level:</p>
+    <ol>
+      <li><strong>The task loop (seconds to minutes):</strong> Propose, validate, route, commit. For one case, the agent gathers evidence, drafts a proposal, passes deterministic policy checks, routes to auto-commit or a human approval card, and writes one trace.</li>
+      <li><strong>The case-recovery loop (minutes to days):</strong> When a task stalls waiting on an external confirmation, a missing receipt or a human approver, the harness parks the state in a durable hand-off queue and resumes cleanly when the reply arrives—no sleeping processes and no lost context.</li>
+      <li><strong>The operational monitoring loop (hours to weeks):</strong> AgentOps and guardian checks track error rates, human edit rates, override rates, latency and cost per completed outcome. When a threshold breaches, automatic demotion triggers lower the step's autonomy level without waiting for a monthly meeting.</li>
+      <li><strong>The improvement loop (weeks to quarters):</strong> Teams review reversals and escalations, update skills or golden sets, run offline regression tests and promote new versions through human-signed release gates (explored live on <a href="/blueprints/loops/">Improvement loops</a>).</li>
+    </ol>
+
+    <h3>The completion contract</h3>
+    <p>A <strong>completion contract</strong> is a machine-checked definition of "done" that tells the harness exactly when a task loop must stop. In plain words, it is the checklist on a shipping dock that says a box leaves only when the label, invoice and seal are all present—or gets pulled aside for a supervisor if anything is missing. Think of a pilot's pre-landing checklist: you do not keep circling the airport indefinitely; you either meet every landing condition or divert to the alternate field.</p>
+    <p>Every production task loop carries four mandatory stop conditions inside its completion contract:</p>
+    <ul>
+      <li><strong>Goal satisfied:</strong> all required evidence fields are cited, schema validation passes and the proposal is either committed within L3 limits or placed on a human approval card.</li>
+      <li><strong>Hard budget ceiling hit:</strong> maximum steps, tool calls, tokens or wall-clock seconds reached inside the operating envelope.</li>
+      <li><strong>Explicit escalation condition:</strong> missing mandatory data, conflicting master records, low calibrated confidence or a policy denial—stop immediately and hand off with an evidence pack rather than guessing.</li>
+      <li><strong>Kill switch or circuit breaker fired:</strong> halt immediately, log the partial trace and park the case safely.</li>
+    </ul>
+
+    <details class="dp-curious">
+      <summary>For the curious: bounding worst-case loop cost</summary>
+      <p>Because each step of a task loop re-sends prior context plus new tool output, an operating envelope caps steps <code>N_max</code>, tokens per call <code>T_max</code> and tool calls <code>C_max</code> so worst-case token consumption per case stays strictly bounded:</p>
+      <code class="dp-formula">Worst_case_tokens <= N_max × T_max</code>
+      <p>Without a hard <code>N_max</code> and context compaction rule, cumulative tokens grow quadratically with loop length as every step replays the entire history.</p>
+    </details>
+
+    <h2>One case end to end: an event-triggered Meridian workflow</h2>
+    <p>Follow one illustrative Meridian supplier invoice variance from the moment an ERP event fires through working memory, human hand-off and durable completion.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 440" role="img" aria-label="Numbered eight-step storyboard of an event-triggered Meridian invoice exception workflow with working memory, completion contract, and durable hand-off">
+        <title>Storyboard: Event trigger, memory, completion contract and hand-off</title>
+        <desc>Eight steps: ERP emits CloudEvents match-failure event, trigger router deduplicates and creates a trace ID, harness loads working memory and pinned skill, task loop queries PO and goods receipt, completion contract checks budget and evidence, variance exceeds L3 cap so case parks in hand-off queue, human approves and resumes workflow, and episodic trace records the outcome.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="440" rx="6"/>
+        <rect class="dp-svg-box" x="20" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="42" cy="46" r="13"/><text class="dp-svg-badge-text" x="42" y="51">1</text>
+        <text class="dp-svg-title" x="62" y="51">Event trigger</text>
+        <text class="dp-svg-text" x="32" y="78">ERP publishes a</text>
+        <text class="dp-svg-text" x="32" y="96">match-failed event</text>
+        <text class="dp-svg-text" x="32" y="114">for INV-2026-4418</text>
+        <text class="dp-svg-text" x="32" y="132">(illustrative).</text>
+
+        <line class="dp-svg-arrow" x1="185" y1="106" x2="205" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="205,101 213,106 205,111"/>
+
+        <rect class="dp-svg-box" x="213" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="235" cy="46" r="13"/><text class="dp-svg-badge-text" x="235" y="51">2</text>
+        <text class="dp-svg-title" x="255" y="51">Deduplicate</text>
+        <text class="dp-svg-text" x="225" y="78">Workflow engine</text>
+        <text class="dp-svg-text" x="225" y="96">checks event ID,</text>
+        <text class="dp-svg-text" x="225" y="114">opens one trace ID</text>
+        <text class="dp-svg-text" x="225" y="132">and sets envelope.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="106" x2="398" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="398,101 406,106 398,111"/>
+
+        <rect class="dp-svg-box" x="406" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="428" cy="46" r="13"/><text class="dp-svg-badge-text" x="428" y="51">3</text>
+        <text class="dp-svg-title" x="448" y="51">Load memory</text>
+        <text class="dp-svg-text" x="418" y="78">Loads empty working</text>
+        <text class="dp-svg-text" x="418" y="96">state, pinned skill</text>
+        <text class="dp-svg-text" x="418" y="114">and approved credit</text>
+        <text class="dp-svg-text" x="418" y="132">policy (read-only).</text>
+
+        <line class="dp-svg-arrow" x1="571" y1="106" x2="591" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="591,101 599,106 591,111"/>
+
+        <rect class="dp-svg-box" x="599" y="24" width="141" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="621" cy="46" r="13"/><text class="dp-svg-badge-text" x="621" y="51">4</text>
+        <text class="dp-svg-title" x="641" y="51">Task loop</text>
+        <text class="dp-svg-text" x="611" y="78">Agent fetches PO,</text>
+        <text class="dp-svg-text" x="611" y="96">receipt GR-7741</text>
+        <text class="dp-svg-text" x="611" y="114">and finds 5-unit</text>
+        <text class="dp-svg-text" x="611" y="132">shortfall.</text>
+
+        <path class="dp-svg-arrow" d="M 670 189 L 670 218 L 102 218 L 102 238"/>
+        <polygon class="dp-svg-arrow-head" points="97,238 102,246 107,238"/>
+
+        <rect class="dp-svg-box-accent" x="20" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="42" cy="268" r="13"/><text class="dp-svg-badge-text" x="42" y="273">5</text>
+        <text class="dp-svg-title" x="62" y="273">Stop contract</text>
+        <text class="dp-svg-text" x="32" y="300">Completion contract</text>
+        <text class="dp-svg-text" x="32" y="318">checks evidence and</text>
+        <text class="dp-svg-text" x="32" y="336">budget. All facts</text>
+        <text class="dp-svg-text" x="32" y="354">cited; loop halts.</text>
+
+        <line class="dp-svg-arrow" x1="185" y1="330" x2="205" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="205,325 213,330 205,335"/>
+
+        <rect class="dp-svg-box" x="213" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="235" cy="268" r="13"/><text class="dp-svg-badge-text" x="235" y="273">6</text>
+        <text class="dp-svg-title" x="255" y="273">Durable pause</text>
+        <text class="dp-svg-text" x="225" y="300">Above L3 cap: state</text>
+        <text class="dp-svg-text" x="225" y="318">serializes to hand-off</text>
+        <text class="dp-svg-text" x="225" y="336">queue; approval card</text>
+        <text class="dp-svg-text" x="225" y="354">opens for AP lead.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="330" x2="398" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="398,325 406,330 398,335"/>
+
+        <rect class="dp-svg-box-ink" x="406" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="428" cy="268" r="13"/><text class="dp-svg-badge-text" x="428" y="273">7</text>
+        <text class="dp-svg-title-inv" x="448" y="273">Resume &amp; post</text>
+        <text class="dp-svg-text-inv" x="418" y="300">AP lead approves.</text>
+        <text class="dp-svg-text-inv" x="418" y="318">Deterministic step</text>
+        <text class="dp-svg-text-inv" x="418" y="336">posts short-pay</text>
+        <text class="dp-svg-text-inv" x="418" y="354">adjustment in ERP.</text>
+
+        <line class="dp-svg-arrow" x1="571" y1="330" x2="591" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="591,325 599,330 591,335"/>
+
+        <rect class="dp-svg-box" x="599" y="246" width="141" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="621" cy="268" r="13"/><text class="dp-svg-badge-text" x="621" y="273">8</text>
+        <text class="dp-svg-title" x="641" y="273">Episodic log</text>
+        <text class="dp-svg-text" x="611" y="300">Working state</text>
+        <text class="dp-svg-text" x="611" y="318">clears; outcome</text>
+        <text class="dp-svg-text" x="611" y="336">writes to audit</text>
+        <text class="dp-svg-text" x="611" y="354">and eval store.</text>
+      </svg>
+      <figcaption>Illustrative Meridian workflow: deterministic orchestration owns triggers, pause/resume and posting; the agent owns only the bounded investigation loop.</figcaption>
+    </figure>
+
+    <h2>Orchestration patterns: keep control flow deterministic</h2>
+    <p>Orchestration is the layer that decides which step runs next, which agent or rule handles it, and how errors or hand-offs are recovered. In plain words, orchestration is the railroad track while the agent is the train's inspector. Think of an assembly line: the conveyor belt moves each chassis through fixed stations in exact order, while skilled workers handle the tricky inspection at Station 4.</p>
+    <p>Teams choose from five proven patterns, ordered from simplest to most complex:</p>
+    <ol>
+      <li><strong>Deterministic workflow with agent steps:</strong> A classic state machine runs fixed steps in code, calling an agent only for the one or two steps that need unstructured judgment. Start here for most enterprise workflows.</li>
+      <li><strong>Router plus specialists:</strong> A fast classifier or small language model routes incoming requests (billing dispute, delivery inquiry, policy question) to narrow specialist agents, each with its own small tool set and limits.</li>
+      <li><strong>Sequential pipeline with verification gate:</strong> Agent A extracts and drafts, deterministic validator B checks numbers and schemas, and Agent C or a human reviewer checks policy compliance before commit.</li>
+      <li><strong>Supervisor and workers (bounded hierarchy):</strong> One coordinator breaks a complex request into parallel sub-tasks (check credit, check inventory, check contract terms) and merges results under a strict hop limit and cost cap.</li>
+      <li><strong>Cross-platform agent hand-off:</strong> Two agents on different platforms hand off work through a formal agent contract, with one correlation ID, a hop limit and a circuit breaker so two agents can never bounce a case back and forth in an infinite loop (Book, Ch 02 and Ch 29).</li>
+    </ol>
+    <p>Avoid unconstrained multi-agent "swarms" in financial or regulated operations. Every extra agent-to-agent hop multiplies latency, blurs accountability and weakens the chain under the book's weakest-link rule. Give every external customer communication exactly one owner so two agents never email the same customer with conflicting answers (Book, Ch 14).</p>
+
+    <h2>Event triggers and schedule triggers</h2>
+    <p>Most demos wait for a human to type in a chat box. Production enterprise agents rarely sit inside a chat window—they run headless, woken up by business signals.</p>
+    <ul>
+      <li><strong>Event triggers:</strong> Business systems emit structured events (following standards such as CloudEvents 1.0)—an invoice fails three-way match, a shipment sensor crosses a temperature limit, a customer opens a billing dispute, or a ticket hits a service queue. Event triggers cut cycle time from days to seconds, provided the trigger gateway deduplicates repeat deliveries and enforces rate caps so a noisy upstream system cannot trigger a runaway storm of agent runs.</li>
+      <li><strong>Schedule triggers:</strong> Cron-style schedules wake an agent on a business calendar—every morning to reconcile open goods receipts, every Friday to refresh the 13-week cash forecast with 10th, 50th and 90th percentiles (Book, Ch 04), or on Day 1 of the month-end close to chase unconfirmed accruals.</li>
+    </ul>
+    <p>Every trigger—event or schedule—must carry a batch cap, a dead-letter queue for malformed payloads and a pause switch tied directly to the enterprise kill switch. When Finance freezes postings during quarter-end audit, pausing the trigger stops new agent runs cleanly while in-flight cases finish or park.</p>
+
+    <h2>Keeping working memory clean across long runs</h2>
+    <p>As a multi-step investigation unfolds, raw tool outputs can fill working memory quickly. Production harnesses apply three context hygiene rules inside the task loop: summarize verbose tool payloads into typed structured facts before storing them in working state, drop raw intermediate logs once verified, and carry explicit provenance pointers (record ID, system name, timestamp) on every fact so the approval card can show a human reviewer the exact original source.</p>
+
+    <h2>Human hand-off queues and durable workflow state</h2>
+    <p>In enterprise operations, many cases cannot finish in a single three-second pass. A supplier may need two days to send a corrected packing slip, or a regional finance controller may review an approval card the next morning. If your agent holds task state only inside a running process in RAM, a server restart or timeout wipes the investigation and forces the team to start from zero.</p>
+    <p>Production workflows solve this with a <strong>durable hand-off queue</strong> and a shared work repository (Book, Ch 25). When the completion contract pauses a case for human review or an external reply, the harness serializes the compact working memory, the trace ID, the proposed action and the supporting citations into durable storage. The agent process exits cleanly and frees all compute.</p>
+    <p>Every parked item in the hand-off queue carries three operational fields:</p>
+    <ul>
+      <li><strong>Named role owner and backup queue:</strong> every approval card routes to a role group, never to a single person's inbox, so vacations or reassignments never strand an invoice.</li>
+      <li><strong>Time-to-live (TTL) and escalation timer:</strong> if nobody acts within the business SLA, the workflow escalates automatically to the backup supervisor rather than expiring silently or auto-approving by default.</li>
+      <li><strong>Staleness check on resume:</strong> when the human clicks Approve or the supplier replies, the workflow re-reads the live purchase order and receipt before committing, confirming that nothing changed while the case waited.</li>
+    </ul>
+    <p>This pattern keeps human reviewers firmly in command without wasting model tokens or keeping brittle sessions open overnight.</p>
+
+    <div class="dp-box">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Separate working, episodic, semantic and procedural memory; let agents write only to ephemeral working memory, never directly to their own rules or authoritative policies.</li>
+        <li>Structure production execution around four nested loops—task, recovery, monitoring and improvement—and enforce a machine-checked completion contract on every task run.</li>
+        <li>Prefer deterministic workflows with narrow agent steps over unconstrained multi-agent swarms; add hop limits and circuit breakers on every cross-agent hand-off.</li>
+        <li>Drive headless production agents from deduplicated, rate-capped event and schedule triggers connected directly to the enterprise kill switch.</li>
+      </ul>
+    </div>
+
+    <div class="dp-box">
+      <h2>In the book</h2>
+      <ul>
+        <li><strong>Chapter 05 (Sections 05.4–05.6):</strong> Memory controls, the operating envelope, completion contracts, orchestration and triggers.</li>
+        <li><strong>Chapter 02 &amp; Chapter 14:</strong> Cross-platform hand-offs, hop limits and single-owner external communication.</li>
+        <li><strong>Chapter 25:</strong> The hand-off queue, shared work repository and improvement loops.</li>
+      </ul>
+    </div>
+
+    <section class="dp-sources" data-deep-sources aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources</h2>
+      <ol>
+        <li>Hemanth Reganti, <cite>The Autonomous Enterprise</cite> (first edition, November 2026), Chapters 02, 05 (Sections 05.4–05.6), 14, 25 and 29.</li>
+        <li>Shunyu Yao et al., &ldquo;ReAct: Synergizing Reasoning and Acting in Language Models,&rdquo; ICLR 2023, <a href="https://arxiv.org/abs/2210.03629" rel="noopener" target="_blank">arXiv:2210.03629</a>.</li>
+        <li>Theodore R. Sumers et al., &ldquo;Cognitive Architectures for Language Agents (CoALA),&rdquo; Transactions on Machine Learning Research 2024, <a href="https://arxiv.org/abs/2309.02427" rel="noopener" target="_blank">arXiv:2309.02427</a>.</li>
+        <li>Cloud Native Computing Foundation (CNCF), <cite>CloudEvents 1.0 Specification</cite>, <a href="https://cloudevents.io/" rel="noopener" target="_blank">cloudevents.io</a>.</li>
+      </ol>
+    </section>
+
+  </div>
+</section>
+{{DEEP_PAGER}}

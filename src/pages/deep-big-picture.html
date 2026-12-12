@@ -1,0 +1,236 @@
+<section class="page-head" aria-labelledby="page-title">
+  <div class="container">
+    {{DEEP_CRUMB}}
+    <p class="eyebrow">Chapter 01 of 09 &middot; Agents in production</p>
+    <h1 id="page-title">From demo to production: the big picture</h1>
+    <p class="lead">A weekend agent demo takes ten minutes to build. A production agent that touches real orders, real invoices and real customers requires five leadership decisions that no software framework makes. By Hemanth Reganti, Alumnus of Harvard Business School.</p>
+  </div>
+</section>
+{{DEEP_SUBNAV}}
+
+<section class="section">
+  <div class="container narrow dp-article">
+
+    <h2>Why the demo works and the production rollout stalls</h2>
+    <p>An enterprise AI agent is a software system that reads a goal, gathers context across tools, makes a judgment on unstructured data and proposes or executes an action inside a business system. In plain words, it is a digital worker that investigates a case and acts inside rules that people set. Think of a junior analyst who can read emails, look up records and fill out a draft form, but cannot sign a check without a manager.</p>
+    <p>Every leadership team has seen a compelling agent demo. An engineer connects a GPT-class language model to two APIs, pastes a clean sample invoice and watches the model resolve an exception in seconds. The room applauds. Then the team tries to put that agent into live operations, and progress stops.</p>
+    <p>The demo works because the engineer controls the input, ignores edge cases, uses a personal developer credential and checks the output by hand. Production removes every one of those cushions. Live invoices arrive with missing purchase order numbers, split deliveries, stale master data and conflicting emails. A production agent runs at machine speed while nobody watches. As <cite>The Autonomous Enterprise</cite> warns, an agent can act thousands of times before a monthly review.</p>
+    <p>Frameworks such as LangChain solve the engineering problem. They help developers call models, register tools and track conversation state. They do not solve the management problem. No framework decides which business step belongs to an agent, how far to trust it, who answers to the auditor, how to stop it in five minutes or whether it pays after human review and incidents.</p>
+
+    <blockquote>
+      <p>Autonomy is earned when value compounds faster than risk. Some work adds risk faster than any agent adds value, so that work stays with people.</p>
+    </blockquote>
+
+    <p>That single test separates a useful enterprise system from an expensive pilot. The goal of a human-led, agent-operated company is not maximum automation. The goal is reliable outcomes where people set intent, own results and hold the stop button while agents remove investigation and coordination work.</p>
+
+    <h2>Meridian Industries: our running case</h2>
+    <p>To keep every technical concept grounded in real enterprise friction, all eight chapters in this track follow Meridian Industries, the fictional industrial company from the book. Every number for Meridian Industries is illustrative.</p>
+    <p>Meridian runs four ERP-class systems, a mainframe and dozens of cloud applications. Its first system audit uncovered 1,140 raw interface entries. Removing duplicates left 620 active interfaces, a 46% reduction that is typical in estates with several middleware layers (illustrative). About 200 of those 620 interfaces are nightly batch file jobs, and 140 software bots click through legacy screens.</p>
+    <p>In accounts payable alone, Meridian receives about 900,000 supplier invoices each year (illustrative). About 12% of those invoices fail the three-way match between purchase order, goods receipt and supplier bill. That creates roughly 108,000 invoice exceptions a year, each taking about 20 minutes of manual chasing across purchase orders, warehouse receipts and emails (illustrative).</p>
+    <p>In the month-end close, Meridian's finance team spends 30% of its hours on execution, 40% on investigation and 30% on coordination (illustrative). Traditional batch jobs and screen bots only reduce the 30% execution slice. Agents target the investigation and coordination slices: finding why a receipt line is open after 90 days and coordinating confirmations across plants.</p>
+    <p>Yet Meridian cannot simply drop an agent on top of 620 messy interfaces. If an agent reads a nightly file that is twelve hours stale, it makes wrong decisions at machine speed. That is why Meridian's plan retires 93 of its 620 interfaces rather than rebuilding them: 31 obsolete reports, 22 duplicate feeds, 12 fragile bot flows and 28 links to retired systems (illustrative). Retiring an interface removes a failure point, a credential and a test forever.</p>
+
+    <h2>One case end to end: an overdue invoice moves from demo to production</h2>
+    <p>Follow one illustrative Meridian case to see how a governed production system handles a real billing exception from arrival to ledger posting.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 440" role="img" aria-label="Numbered eight-step storyboard following an illustrative Meridian overdue invoice through the enterprise harness">
+        <title>Storyboard: One Meridian invoice exception from arrival to ledger posting</title>
+        <desc>Eight numbered steps showing how an overdue invoice moves from arrival, through engine routing, context lookup, agent proposal, harness policy check, human approval, deterministic posting, and audit trace.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="440" rx="6"/>
+        <!-- Row 1: Steps 1 to 4 -->
+        <rect class="dp-svg-box" x="20" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="42" cy="46" r="13"/><text class="dp-svg-badge-text" x="42" y="51">1</text>
+        <text class="dp-svg-title" x="62" y="51">Signal arrives</text>
+        <text class="dp-svg-text" x="32" y="78">Invoice is 21 days</text>
+        <text class="dp-svg-text" x="32" y="96">overdue (illustrative).</text>
+        <text class="dp-svg-text" x="32" y="118">Trigger emits an event</text>
+        <text class="dp-svg-text" x="32" y="136">with one trace ID.</text>
+
+        <line class="dp-svg-arrow" x1="185" y1="106" x2="205" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="205,101 213,106 205,111"/>
+
+        <rect class="dp-svg-box" x="213" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="235" cy="46" r="13"/><text class="dp-svg-badge-text" x="235" y="51">2</text>
+        <text class="dp-svg-title" x="255" y="51">Engine filter</text>
+        <text class="dp-svg-text" x="225" y="78">Can a rule solve this?</text>
+        <text class="dp-svg-text" x="225" y="96">No. Emails and claims</text>
+        <text class="dp-svg-text" x="225" y="114">are unstructured, so</text>
+        <text class="dp-svg-text" x="225" y="132">route to an agent.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="106" x2="398" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="398,101 406,106 398,111"/>
+
+        <rect class="dp-svg-box" x="406" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="428" cy="46" r="13"/><text class="dp-svg-badge-text" x="428" y="51">3</text>
+        <text class="dp-svg-title" x="448" y="51">Context lookup</text>
+        <text class="dp-svg-text" x="418" y="78">Agent reads ERP,</text>
+        <text class="dp-svg-text" x="418" y="96">service case and past</text>
+        <text class="dp-svg-text" x="418" y="114">disputes. Finds a 4%</text>
+        <text class="dp-svg-text" x="418" y="132">damaged shortfall.</text>
+
+        <line class="dp-svg-arrow" x1="571" y1="106" x2="591" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="591,101 599,106 591,111"/>
+
+        <rect class="dp-svg-box" x="599" y="24" width="141" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="621" cy="46" r="13"/><text class="dp-svg-badge-text" x="621" y="51">4</text>
+        <text class="dp-svg-title" x="641" y="51">Proposal</text>
+        <text class="dp-svg-text" x="611" y="78">Agent drafts a</text>
+        <text class="dp-svg-text" x="611" y="96">credit memo and</text>
+        <text class="dp-svg-text" x="611" y="114">new due date</text>
+        <text class="dp-svg-text" x="611" y="132">with citations.</text>
+
+        <!-- Connector Row 1 to Row 2 -->
+        <path class="dp-svg-arrow" d="M 670 189 L 670 218 L 102 218 L 102 238"/>
+        <polygon class="dp-svg-arrow-head" points="97,238 102,246 107,238"/>
+
+        <!-- Row 2: Steps 5 to 8 -->
+        <rect class="dp-svg-box-accent" x="20" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="42" cy="268" r="13"/><text class="dp-svg-badge-text" x="42" y="273">5</text>
+        <text class="dp-svg-title" x="62" y="273">Harness gate</text>
+        <text class="dp-svg-text" x="32" y="300">Policy code checks</text>
+        <text class="dp-svg-text" x="32" y="318">limit, identity and</text>
+        <text class="dp-svg-text" x="32" y="336">registry status. Credit</text>
+        <text class="dp-svg-text" x="32" y="354">exceeds L3 cap.</text>
+
+        <line class="dp-svg-arrow" x1="185" y1="330" x2="205" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="205,325 213,330 205,335"/>
+
+        <rect class="dp-svg-box" x="213" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="235" cy="268" r="13"/><text class="dp-svg-badge-text" x="235" y="273">6</text>
+        <text class="dp-svg-title" x="255" y="273">Human gate</text>
+        <text class="dp-svg-text" x="225" y="300">Credit manager opens</text>
+        <text class="dp-svg-text" x="225" y="318">one approval card with</text>
+        <text class="dp-svg-text" x="225" y="336">evidence in view and</text>
+        <text class="dp-svg-text" x="225" y="354">approves the credit.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="330" x2="398" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="398,325 406,330 398,335"/>
+
+        <rect class="dp-svg-box-ink" x="406" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="428" cy="268" r="13"/><text class="dp-svg-badge-text" x="428" y="273">7</text>
+        <text class="dp-svg-title-inv" x="448" y="273">Rule posts</text>
+        <text class="dp-svg-text-inv" x="418" y="300">Released ERP interface</text>
+        <text class="dp-svg-text-inv" x="418" y="318">validates and posts</text>
+        <text class="dp-svg-text-inv" x="418" y="336">the credit. No agent</text>
+        <text class="dp-svg-text-inv" x="418" y="354">writes a journal entry.</text>
+
+        <line class="dp-svg-arrow" x1="571" y1="330" x2="591" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="591,325 599,330 591,335"/>
+
+        <rect class="dp-svg-box" x="599" y="246" width="141" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="621" cy="268" r="13"/><text class="dp-svg-badge-text" x="621" y="273">8</text>
+        <text class="dp-svg-title" x="641" y="273">Audit trace</text>
+        <text class="dp-svg-text" x="611" y="300">Trace links signal,</text>
+        <text class="dp-svg-text" x="611" y="318">prompt, tools,</text>
+        <text class="dp-svg-text" x="611" y="336">policy check and</text>
+        <text class="dp-svg-text" x="611" y="354">human sign-off.</text>
+      </svg>
+      <figcaption>Illustrative Meridian case (Book, Ch 12): the agent removes the investigation, the harness enforces the limit, a person approves, and a deterministic interface posts to the ledger.</figcaption>
+    </figure>
+
+    <p>Look closely at Steps 5, 6 and 7. The model never touches the ledger directly. The agent proposes, deterministic code validates and routes, a named person approves anything above limits, and a released system interface commits the posting. The book states this as a hard rule: agents decide; deterministic rules post.</p>
+
+    <h2>The five decisions leaders own</h2>
+    <p>Every production failure in enterprise AI traces back to skipping one of five leadership decisions. No software vendor should make these calls for you.</p>
+
+    <h3>Decision 1: Where agents act</h3>
+    <p>The simplest-engine filter is a rule that sends every candidate task to the cheapest, most predictable engine that can solve it. In plain words, do not use an LLM when a spreadsheet formula or a database rule works. Think of a hospital triage desk: you do not call a neurosurgeon to apply a bandage.</p>
+    <p>Start from a business outcome that Finance can measure, not from a list of cool prompts. Then test each step in order: deterministic rule first, classical ML or tabular model second, mathematical solver third, and an AI agent last. An agent earns its place only where a task needs investigation across sources, judgment on unstructured text and a controlled action in a system.</p>
+    <p>Notice also the right unit of work. The unit that moves to an agent is a decision inside a task, not a whole job. "Process invoice" looks like one task, yet it hides five separate decisions: is it a duplicate, which purchase order does it match, is the variance in tolerance, who approves it and is it payable. Each decision can sit at its own autonomy level. Research backs this fine grain: in a preregistered study of 758 consultants (Dell'Acqua et al., 2023), AI raised quality on tasks inside its frontier, yet made consultants 19 percentage points less likely to be correct on a task outside that frontier.</p>
+
+    <h3>Decision 2: How far agents are trusted</h3>
+    <p>The autonomy scale (L0 to L5) is a six-level ladder that sets how much an agent may do alone on one step of work. In plain words, it is a graduated driving license for software. Think of moving a new driver from an empty parking lot, to driving with a parent in the passenger seat, to driving alone during daylight, before ever driving on a highway at night.</p>
+
+    <div class="dp-table-wrap">
+      <table class="dp-table">
+        <thead>
+          <tr><th scope="col">Level</th><th scope="col">What the agent does</th><th scope="col">What people do</th><th scope="col">Main risk</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">L0 Manual</th><td>Nothing</td><td>Decide and execute the work</td><td>Slow cycle time</td></tr>
+          <tr><th scope="row">L1 Assist</th><td>Retrieves, summarizes, drafts and suggests</td><td>Make every decision</td><td>Over-trusting fluent drafts</td></tr>
+          <tr><th scope="row">L2 Approve</th><td>Prepares the complete action with evidence</td><td>Approve each action before commit</td><td>Rubber-stamping approvals</td></tr>
+          <tr><th scope="row">L3 Act within limits</th><td>Executes inside hard limits; escalates outside</td><td>Sample in-limit actions; handle escalations</td><td>Drift outside test bounds</td></tr>
+          <tr><th scope="row">L4 Run and report</th><td>Runs step end to end, including most exceptions</td><td>Audit outcomes and tune policies</td><td>Silent policy misalignment</td></tr>
+          <tr><th scope="row">L5 Full</th><td>Sets its own sub-goals and limits</td><td>Set high-level goals only</td><td>Boundary marker, not a posting target</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Two factors set the default ceiling for any step: materiality (how much harm one bad action can cause) and reversibility (how fast you can detect and undo it). Only low-materiality, easily reversible steps belong at L4. High-materiality or irreversible actions—releasing payments, signing tax filings, issuing stop-work orders, evaluating employees—stay at L2 or below.</p>
+    <p>Promotion moves one level at a time, only on evidence, and only through a named human body. Demotion moves down automatically when a trigger fires. Capability sets what is possible; governance sets what is allowed; the lower applies.</p>
+
+    <p>Look at what happens at Meridian across levels on its illustrative 108,000 annual invoice exceptions. At L0 manual work, each exception takes about 20 minutes of clerk effort. At L2 approve, where the agent gathers evidence and prepares the resolution for a clerk to click approve, effort falls sharply. When small in-limit variances reach L3 in month 22 of Meridian's 30-month plan, human minutes per remaining exception can rise slightly because only the hardest cases escalate, while total clerk time released reaches about 44% (illustrative). Value comes from faster resolution and released working capital, not just shaved minutes.</p>
+
+    <h3>Decision 3: Who answers for it</h3>
+    <p>An agent is an owned asset of a business role, not a member of staff. Every production agent requires a named business owner who approves its limits, signs its promotions and can stop it at any moment. It also requires a technical owner who maintains its code, tools and model pins.</p>
+    <p>Governance rests on one unforgiving rule: no registry, no run. Every agent and version must hold an active entry in the enterprise agent registry and a versioned agent contract before any gateway accepts a call from it. Segregation of duties still applies: the person who approves an agent's actions may not change the agent's limits, instructions or tools.</p>
+
+    <h3>Decision 4: How you stop it</h3>
+    <p>The harness is the deterministic control layer around a model—identity, policy limits, tool gateway, approval gates, budget envelope, traces and the kill switch. In plain words, the model reasons while the harness governs. Think of a race car: the engine supplies power, while the brakes, roll cage and track walls keep the driver alive.</p>
+    <p>Limits live in harness code, never in prompt text, and no agent may edit its own limits. Every task runs inside an operating envelope that caps wall-clock time, tool calls and tokens. A five-level kill switch (K1 to K5) stops one agent instance, one agent type, one workflow, one platform or the whole fleet, and teams drill it before an incident hits.</p>
+
+    <h3>Decision 5: Whether it pays</h3>
+    <p>Never judge an agent by token unit rates alone. Measure every agent in cost per completed outcome, including human review, fallback handling, engineering, monitoring and fixed platform cost. Model inference is often a tiny slice of the bill; human review of escalations is usually the largest term.</p>
+
+    <details class="dp-curious">
+      <summary>For the curious: the decision threshold for routing to a person</summary>
+      <p>Chapter 07 of the book uses a simple expected-value rule to set the confidence threshold where an agent may act alone instead of escalating to a person:</p>
+      <code class="dp-formula">p* = L / (G + L)</code>
+      <p>Here <code>G</code> is the gain from automating one correct action, and <code>L</code> is the loss from one wrong automated action (including reversal and audit cost). When a wrong action costs far more than a right action saves, <code>p*</code> approaches 1.0, which keeps the step at a human gate. This formula works only when the model's probability score is calibrated on your own data: among cases scored 0.9, about 90% must truly be right.</p>
+    </details>
+
+    <h2>Three rules that shape the rest of this track</h2>
+    <p>As you read Chapters 02 through 08, keep three architectural rules in view:</p>
+    <ol>
+      <li><strong>The harness, not the model, sets the autonomy ceiling.</strong> A modest model inside a strong harness can run a narrow step at L3 safely. If a stronger model arrives next quarter, the ceiling stays put until the harness and evaluation evidence catch up.</li>
+      <li><strong>The weakest link caps the chain.</strong> A workflow that spans four systems runs only as high as its weakest interface or maturity dimension. Fixing data and interfaces comes before scaling agents: a board that funds agents first and data second pays twice.</li>
+      <li><strong>Spend design effort in reverse order of changeability.</strong> Model versions change every quarter. Identity design, data contracts, interface boundaries and immutable trace stores last for years. Invest your architecture effort in the durable layers first.</li>
+    </ol>
+
+    <h2>How the next seven chapters fit together</h2>
+    <p>Now that you have the map, each remaining chapter opens one layer of the production stack:</p>
+    <ul>
+      <li><a href="/deep/inside-an-llm/">Chapter 02: Inside an LLM</a> explains tokens, attention, the KV cache, sampling and why models sound sure even when guessing.</li>
+      <li><a href="/deep/knowledge/">Chapter 03: Knowledge</a> compares retrieval (RAG), curated knowledge bases and knowledge graphs.</li>
+      <li><a href="/deep/tools-and-mcp/">Chapter 04: Tools and MCP</a> covers tool contracts, delegated identity, idempotency and retries.</li>
+      <li><a href="/deep/memory-workflows-triggers/">Chapter 05: Memory, workflows and triggers</a> covers working memory, the four loops, completion contracts and event triggers.</li>
+      <li><a href="/deep/observability-and-evals/">Chapter 06: Observability and evals</a> shows how traces, golden sets and readiness gates prove an agent is safe.</li>
+      <li><a href="/deep/guardrails-and-red-teaming/">Chapter 07: Guardrails and red-teaming</a> dissects prompt injection, kill switches and adversarial testing.</li>
+      <li><a href="/deep/build-the-harness/">Chapter 08: Build the harness</a> ties all ten harness parts together with a readable TypeScript implementation.</li>
+    </ul>
+
+    <div class="dp-box">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Agent demos succeed because humans hide edge cases, credentials and error costs; production exposes all three at machine speed.</li>
+        <li>Frameworks solve the engineering problem; leaders must own the five management decisions: where agents act, how far they are trusted, who answers, how to stop them and whether they pay.</li>
+        <li>Route each decision inside a task to the simplest engine that works, and keep deterministic systems of record as the only writers of financial postings.</li>
+        <li>Set autonomy per step on the L0 to L5 scale using materiality and reversibility, promote on evidence, and demote automatically on triggers.</li>
+        <li>Measure cost per completed outcome—including human review—and fix stale interfaces before adding agents on top of them.</li>
+      </ul>
+    </div>
+
+    <div class="dp-box">
+      <h2>In the book</h2>
+      <ul>
+        <li><strong>Chapter 01 (Sections 01.1–01.5):</strong> Human-led, agent-operated; the five leadership decisions; the L0 to L5 autonomy scale; the three rules.</li>
+        <li><strong>Chapter 04 &amp; Chapter 07:</strong> Simplest-engine routing and the <code>p* = L / (G + L)</code> decision threshold.</li>
+        <li><strong>Chapter 10 &amp; Chapter 12:</strong> Meridian's 620-interface estate, 93 retirements, and the overdue invoice and month-end close examples.</li>
+        <li><strong>Chapters 21–26:</strong> Ownership, registry, harness governance, cost per completed outcome and the 30-month roadmap.</li>
+      </ul>
+    </div>
+
+    <section class="dp-sources" data-deep-sources aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources</h2>
+      <ol>
+        <li>Hemanth Reganti, <cite>The Autonomous Enterprise: How Leaders Build, Govern, and Scale the Agent-Run Company</cite> (first edition, November 2026), Chapters 01, 04, 05, 07, 10, 12, 21–26.</li>
+        <li>Fabrizio Dell'Acqua et al., &ldquo;Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of AI on Knowledge Worker Productivity and Quality,&rdquo; Harvard Business School Working Paper 24-013 (2023), <a href="https://www.hbs.edu/faculty/Pages/item.aspx?num=64700" rel="noopener" target="_blank">hbs.edu/faculty (num=64700)</a>.</li>
+        <li>National Institute of Standards and Technology (NIST), <cite>Artificial Intelligence Risk Management Framework (AI RMF 1.0)</cite> (2023), <a href="https://www.nist.gov/itl/ai-risk-management-framework" rel="noopener" target="_blank">nist.gov/itl/ai-risk-management-framework</a>.</li>
+      </ol>
+    </section>
+
+  </div>
+</section>
+{{DEEP_PAGER}}

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>03. Knowledge: retrieval, curated wikis and knowledge graphs | Agents in Production | Human-Led Enterprise</title>
+<meta name="description" content="When to retrieve chunks on demand, when to maintain a curated knowledge base, when to walk a knowledge graph, and why more context can hurt.">
+<meta name="author" content="Hemanth Reganti">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://humanledenterprise.com/deep/knowledge/">
+<meta name="theme-color" content="#141414">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Human-Led Enterprise">
+<meta property="og:title" content="03. Knowledge: retrieval, curated wikis and knowledge graphs | Agents in Production | Human-Led Enterprise">
+<meta property="og:description" content="When to retrieve chunks on demand, when to maintain a curated knowledge base, when to walk a knowledge graph, and why more context can hurt.">
+<meta property="og:url" content="https://humanledenterprise.com/deep/knowledge/">
+<meta property="og:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="03. Knowledge: retrieval, curated wikis and knowledge graphs | Agents in Production | Human-Led Enterprise">
+<meta name="twitter:description" content="When to retrieve chunks on demand, when to maintain a curated knowledge base, when to walk a knowledge graph, and why more context can hurt.">
+<meta name="twitter:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
+<meta name="twitter:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/oswald-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/early.js?v=ee294c315e"></script>
+<link rel="stylesheet" href="/assets/deep.css?v=20c7942a6a">
+<script src="/assets/deep-labs.js?v=e682091fbb" defer></script>
+<link rel="stylesheet" href="/assets/styles.css?v=ee294c315e">
+<script src="/assets/site.js?v=ee294c315e" defer></script>
+<script src="/assets/guide.js?v=ee294c315e" defer></script>
+</head>
+<body class="has-fab">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="The Autonomous Enterprise: human-led, agent-operated, home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="3" fill="#F2622E"/><path fill="#141414" d="M5 23h3v4H5zM9.5 20h3v7h-3zM14 17h3v10h-3zM18.5 13h3v14h-3zM23 9h3v18h-3z"/></svg><span class="brand-text"><span class="brand-name">The Autonomous Enterprise</span> <span class="brand-sub">Human-led, agent-operated</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="nav-toggle-bars" aria-hidden="true"></span><span class="nav-toggle-label">Menu</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/book/">Book</a></li>
+        <li><a href="/blueprints/">Blueprints</a></li>
+        <li><a href="/deep/" aria-current="page">Deep dives</a></li>
+        <li><a href="/ideas/">Ideas</a></li>
+        <li><a href="/lab/">Research Lab</a></li>
+        <li><a href="/check/">Take the 2-minute check</a></li>
+        <li><a href="/speaking/">Speaking &amp; Advisory</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary header-cta" href="/talk/" data-guide-open>Talk to the book</a>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="page-head" aria-labelledby="page-title">
+  <div class="container">
+    <nav class="dp-crumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/deep/">Deep dives</a></li>
+    <li aria-current="page">Chapter 03: Knowledge</li>
+  </ol>
+</nav>
+    <p class="eyebrow">Chapter 03 of 09 &middot; Agents in production</p>
+    <h1 id="page-title">Knowledge: retrieval, curated wikis and knowledge graphs</h1>
+    <p class="lead">A language model's weights are frozen at training time. To act safely in a live enterprise, an agent needs trustworthy, current context. Here is how to choose between retrieval (RAG), a curated knowledge base and a knowledge graph—and why stuffing more text into the prompt often backfires. By Hemanth Reganti, Alumnus of Harvard Business School.</p>
+  </div>
+</section>
+<nav class="dp-subnav" aria-label="Agents in production chapters">
+  <div class="container dp-subnav-inner">
+    <a class="dp-subnav-home" href="/deep/">Agents in production</a>
+    <ol class="dp-subnav-list">
+      <li><a href="/deep/big-picture/"><span class="dp-sn-num">01</span> Big picture</a></li>
+      <li><a href="/deep/inside-an-llm/"><span class="dp-sn-num">02</span> Inside an LLM</a></li>
+      <li><a href="/deep/knowledge/" aria-current="page"><span class="dp-sn-num">03</span> Knowledge</a></li>
+      <li><a href="/deep/tools-and-mcp/"><span class="dp-sn-num">04</span> Tools &amp; MCP</a></li>
+      <li><a href="/deep/memory-workflows-triggers/"><span class="dp-sn-num">05</span> Memory &amp; loops</a></li>
+      <li><a href="/deep/observability-and-evals/"><span class="dp-sn-num">06</span> Observability &amp; evals</a></li>
+      <li><a href="/deep/guardrails-and-red-teaming/"><span class="dp-sn-num">07</span> Guardrails &amp; red-teaming</a></li>
+      <li><a href="/deep/build-the-harness/"><span class="dp-sn-num">08</span> Build the harness</a></li>
+      <li><a href="/deep/unlearning/"><span class="dp-sn-num">09</span> Unlearning</a></li>
+    </ol>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="container narrow dp-article">
+
+    <h2>Why trustworthy context beats a bigger model</h2>
+    <p>An enterprise agent is only as accurate as the facts placed in front of it. In <cite>The Autonomous Enterprise</cite>, a central warning repeats across domains: a company that buys agents before it fixes records, interfaces and context buys wrong actions at machine speed. At Meridian Industries, two legacy ERPs and a mainframe can give two different answers to the simplest question: "who is this customer?" or "is this supplier active?"</p>
+    <p>Teams often try to fix missing knowledge by fine-tuning a frontier model on ERP records. Chapter 03 and Chapter 04 of the book advise against fine-tuning frontier models on operational data. Business facts change every hour—contracts expire, credit holds fire, prices update and plant chillers go offline. Fine-tuning bakes yesterday's facts into weights you cannot audit, revoke or scope by user permissions. Instead, keep reasoning in the model and keep facts in a governed context layer.</p>
+    <p>Production teams rely on three main knowledge patterns: on-demand retrieval (RAG), a curated model-maintained knowledge base (an "LLM wiki"), and a knowledge graph backed by a semantic layer. Each solves a different problem.</p>
+
+    <h2>Pattern 1: Retrieval-Augmented Generation (RAG)</h2>
+    <p>Retrieval-Augmented Generation (RAG) is a pattern that searches an external document store for the passages most relevant to a query and places those passages into the model's prompt before it answers (Lewis et al., 2020). In plain words, RAG is an open-book exam where the student looks up the right three pages before writing the answer. Think of a service-desk analyst searching the company's policy manual for the latest travel rule before replying to an employee.</p>
+    <p>A standard RAG pipeline has two stages: indexing and querying.</p>
+    <ul>
+      <li><strong>Indexing (offline or on document update):</strong> Split documents into chunks (for example, one policy section per chunk), run an embedding model such as <code>bge-base-en-v1.5</code> (Xiao et al., 2023) to turn each chunk into a 768-number vector, and store those vectors alongside metadata (source URL, effective date, access-control group).</li>
+      <li><strong>Querying (at runtime):</strong> Embed the user's question with the same embedding model, score every candidate chunk by cosine similarity, filter out any chunk the user or agent is not authorized to read, and pass only the top-ranked chunks into the prompt with citation IDs.</li>
+    </ul>
+
+    <details class="dp-curious">
+      <summary>For the curious: cosine similarity</summary>
+      <p>Vector search measures how closely a query vector <code>q</code> and a chunk vector <code>d</code> point in the same direction using the cosine of the angle between them:</p>
+      <code class="dp-formula">cosine(q, d) = (q · d) / (||q|| × ||d||)</code>
+      <p>A score near 1 means the two passages express closely related concepts; a score near 0 means they are unrelated. Because cosine normalizes by vector length, a short sharp rule can rank fairly beside a longer paragraph.</p>
+    </details>
+
+    <p>Pure vector search has known blind spots. It can miss exact part numbers, invoice IDs or legal clause codes. Production RAG therefore uses <strong>hybrid retrieval</strong>: combining keyword search (exact lexical matches) with vector similarity, followed by a reranker and strict permission filtering before any chunk enters the prompt.</p>
+
+    <div class="dp-lab" data-deep-lab="retrieve">
+      <noscript><p>Turn on JavaScript to run the live Workers AI semantic retrieval lab.</p></noscript>
+    </div>
+
+    <h2>Pattern 2: A curated, model-maintained knowledge base ("LLM wiki")</h2>
+    <p>RAG retrieves raw fragments at query time, which works well for large, fast-changing document piles. Yet raw chunks often contradict each other. A company might hold four versions of a credit policy, three email threads debating an exception and a slide deck from two years ago. Vector search happily retrieves two conflicting chunks and leaves the model to guess which rule wins.</p>
+    <p>A curated, model-maintained knowledge base—often called an <strong>LLM wiki</strong>—reverses the work. Instead of re-synthesizing messy raw documents on every user question, an offline curation workflow uses a language model to distill raw memos, tickets and post-mortems into clean, structured Markdown articles with explicit links, dates and superseding notices, while human owners review and approve each update before publication. In plain words, it is a living company encyclopedia kept tidy by a drafting assistant and signed off by an editor. Think of an aviation operations manual: pilots do not search ten years of Slack messages mid-flight; editors fold every lesson into one clean numbered page.</p>
+    <p>An LLM wiki shines when a domain has stable, high-stakes institutional knowledge—playbooks, exception policies, vendor negotiation rules, onboarding checklists—where consistency matters more than indexing millions of raw files. Notice the governance rule from Chapter 25 of the book: an agent may draft a wiki update, but a named human owner approves it before it becomes authoritative context.</p>
+
+    <h2>Pattern 3: Knowledge graphs and semantic layers</h2>
+    <p>Both RAG and curated wikis store text. Text is terrible at answering structural, multi-hop questions across live systems: "Which customer sales orders are at risk because Chiller 2 on the Monterrey pump plant has an open work order?" or "Which record in ERP A is the same supplier as Vendor 19 in ERP B?"</p>
+    <p>A <strong>knowledge graph</strong> is a database of named entities (nodes) connected by typed relationships (edges) such as <code>feeds</code>, <code>gates</code>, <code>taps_into</code>, <code>supplied_by</code> or <code>billed_to</code> (Hogan et al., 2021). In plain words, it is a map of how things in your company actually connect, not just a pile of documents that mention them. Think of a subway map: a paragraph describing train stops cannot beat a diagram of lines and transfer stations.</p>
+    <p>A <strong>semantic layer</strong> sits beside the graph and defines agreed business terms—what counts as "overdue", "net revenue", "active supplier" or "on-time delivery"—so every agent and dashboard computes the same metric from the same formula. In <cite>The Autonomous Enterprise</cite> (Chapters 03, 08 and 09), the knowledge graph binds the business model to live records so an agent moves between systems without guessing.</p>
+    <p>On Meridian's illustrative Monterrey pump plant (also explored on <a href="/blueprints/graphs/#uns">Graphs</a>), a unified namespace publishes live sensor tags in a tree, and the knowledge graph adds typed edges across that tree. A graph-first agent looks up Test stand 3, follows its typed edges, reads only those live topics, traces a missing link to Cooling loop B and Chiller 2, and proposes the missing edge for human approval instead of silently editing the graph.</p>
+
+    <h2>One case end to end: how Meridian resolves a multi-system question</h2>
+    <p>Follow one illustrative Meridian plant-and-order question through a hybrid knowledge layer that combines a knowledge graph, a curated wiki and live RAG.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 440" role="img" aria-label="Numbered seven-step storyboard showing a Meridian agent combining knowledge graph traversal, permission checks, semantic retrieval, and grounded synthesis">
+        <title>Storyboard: Grounding a Meridian agent across graph, wiki and retrieval</title>
+        <desc>Seven steps: question arrives, identity scope narrows allowed nodes, knowledge graph walk finds Chiller 2 and affected sales order, curated wiki supplies escalation policy, hybrid RAG pulls recent maintenance ticket, context budget trims duplicates, and agent returns a cited answer.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="440" rx="6"/>
+        <rect class="dp-svg-box" x="20" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="42" cy="46" r="13"/><text class="dp-svg-badge-text" x="42" y="51">1</text>
+        <text class="dp-svg-title" x="62" y="51">Question</text>
+        <text class="dp-svg-text" x="32" y="78">&ldquo;Why is Test stand 3</text>
+        <text class="dp-svg-text" x="32" y="96">slow, and which</text>
+        <text class="dp-svg-text" x="32" y="114">sales order is at</text>
+        <text class="dp-svg-text" x="32" y="132">risk?&rdquo; (illustrative)</text>
+
+        <line class="dp-svg-arrow" x1="185" y1="106" x2="205" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="205,101 213,106 205,111"/>
+
+        <rect class="dp-svg-box-accent" x="213" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="235" cy="46" r="13"/><text class="dp-svg-badge-text" x="235" y="51">2</text>
+        <text class="dp-svg-title" x="255" y="51">Scope filter</text>
+        <text class="dp-svg-text" x="225" y="78">Harness checks agent</text>
+        <text class="dp-svg-text" x="225" y="96">read scope per graph</text>
+        <text class="dp-svg-text" x="225" y="114">branch and doc ACL</text>
+        <text class="dp-svg-text" x="225" y="132">before any lookup.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="106" x2="398" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="398,101 406,106 398,111"/>
+
+        <rect class="dp-svg-box" x="406" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="428" cy="46" r="13"/><text class="dp-svg-badge-text" x="428" y="51">3</text>
+        <text class="dp-svg-title" x="448" y="51">Graph walk</text>
+        <text class="dp-svg-text" x="418" y="78">Walks typed edges:</text>
+        <text class="dp-svg-text" x="418" y="96">Test stand 3 -&gt; Loop</text>
+        <text class="dp-svg-text" x="418" y="114">B -&gt; Chiller 2 and</text>
+        <text class="dp-svg-text" x="418" y="132">linked sales order.</text>
+
+        <line class="dp-svg-arrow" x1="571" y1="106" x2="591" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="591,101 599,106 591,111"/>
+
+        <rect class="dp-svg-box" x="599" y="24" width="141" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="621" cy="46" r="13"/><text class="dp-svg-badge-text" x="621" y="51">4</text>
+        <text class="dp-svg-title" x="641" y="51">Wiki policy</text>
+        <text class="dp-svg-text" x="611" y="78">Pulls one clean</text>
+        <text class="dp-svg-text" x="611" y="96">curated playbook</text>
+        <text class="dp-svg-text" x="611" y="114">page for chiller</text>
+        <text class="dp-svg-text" x="611" y="132">derating rules.</text>
+
+        <path class="dp-svg-arrow" d="M 670 189 L 670 218 L 102 218 L 102 238"/>
+        <polygon class="dp-svg-arrow-head" points="97,238 102,246 107,238"/>
+
+        <rect class="dp-svg-box" x="20" y="246" width="220" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="42" cy="268" r="13"/><text class="dp-svg-badge-text" x="42" y="273">5</text>
+        <text class="dp-svg-title" x="62" y="273">Targeted RAG</text>
+        <text class="dp-svg-text" x="32" y="300">Hybrid search fetches only the</text>
+        <text class="dp-svg-text" x="32" y="318">open Chiller 2 work order and</text>
+        <text class="dp-svg-text" x="32" y="336">last shift log—not the entire</text>
+        <text class="dp-svg-text" x="32" y="354">plant archive.</text>
+
+        <line class="dp-svg-arrow" x1="240" y1="330" x2="262" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="262,325 270,330 262,335"/>
+
+        <rect class="dp-svg-box" x="270" y="246" width="220" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="292" cy="268" r="13"/><text class="dp-svg-badge-text" x="292" y="273">6</text>
+        <text class="dp-svg-title" x="312" y="273">Context budget</text>
+        <text class="dp-svg-text" x="282" y="300">Harness strips stale chunks,</text>
+        <text class="dp-svg-text" x="282" y="318">places key facts at top and</text>
+        <text class="dp-svg-text" x="282" y="336">bottom, and enforces token</text>
+        <text class="dp-svg-text" x="282" y="354">cap before calling the LLM.</text>
+
+        <line class="dp-svg-arrow" x1="490" y1="330" x2="512" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="512,325 520,330 512,335"/>
+
+        <rect class="dp-svg-box-ink" x="520" y="246" width="220" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="542" cy="268" r="13"/><text class="dp-svg-badge-text" x="542" y="273">7</text>
+        <text class="dp-svg-title-inv" x="562" y="273">Cited answer</text>
+        <text class="dp-svg-text-inv" x="532" y="300">Agent answers with exact</text>
+        <text class="dp-svg-text-inv" x="532" y="318">edges followed, topics read,</text>
+        <text class="dp-svg-text-inv" x="532" y="336">work-order ID, and proposes</text>
+        <text class="dp-svg-text-inv" x="532" y="354">missing edge for approval.</text>
+      </svg>
+      <figcaption>Illustrative Meridian Monterrey plant case: graph traversal narrows the facts before retrieval runs, keeping context compact and auditable.</figcaption>
+    </figure>
+
+    <h2>Why more context is not always better</h2>
+    <p>Modern models advertise huge context windows, tempting teams to dump entire folders, SQL dumps and email chains into one prompt. Production measurements show why that fails:</p>
+    <ul>
+      <li><strong>Lost in the middle.</strong> Liu et al. (2024) demonstrated that language models retrieve facts reliably when they sit at the very beginning or very end of a long context, while accuracy drops sharply when the relevant fact is buried in the middle of distracting documents.</li>
+      <li><strong>Conflicting facts confuse attention.</strong> Two outdated memos sitting next to one current policy split attention weights and increase the odds of citing the wrong rule.</li>
+      <li><strong>Latency and KV cache costs explode.</strong> As Chapter 02 showed, every extra token increases prefill compute and KV cache memory across concurrent requests.</li>
+      <li><strong>Wider attack surface.</strong> Every untrusted external document stuffed into the context window is another place an attacker can hide a prompt injection.</li>
+    </ul>
+    <p>Good context engineering acts like a sharp courtroom brief: give the model the smallest set of verified, permission-checked, current facts that answer the question—and require it to say what is missing when a fact is not there.</p>
+
+    <h2>Chunking, freshness and permission boundaries in RAG</h2>
+    <p>Most production RAG failures do not come from the language model. They come from sloppy document preparation before a single user ever asks a question. Three practical rules keep retrieval sharp:</p>
+    <ul>
+      <li><strong>Chunk by structure, not arbitrary character counts.</strong> Cutting a policy document mid-sentence splits a rule from its exceptions. Split along headings, numbered clauses and table boundaries, and attach the parent document title and section heading to every chunk. Notice how the live retrieval lab above preserves each section heading from the knowledge pack.</li>
+      <li><strong>Track freshness with explicit effective dates.</strong> Every indexed chunk needs a <code>source_id</code>, <code>effective_date</code> and <code>supersedes</code> pointer. When Finance publishes a new credit rule, retire the old chunks in the same release pipeline so retrieval cannot surface an expired policy.</li>
+      <li><strong>Enforce access control before ranking reaches the model.</strong> Never retrieve restricted HR or legal passages and ask the model in the prompt to "ignore anything the caller should not see." Filter the candidate set by the caller's delegated identity and group memberships inside the retrieval service itself.</li>
+    </ul>
+    <p>At Meridian Industries, the context layer also separates data classes by sensitivity (Book, Ch 09 and Ch 03.14.3). Public product sheets and general how-to guides can flow through standard gateway routes, while restricted payroll, board or regulated supplier records stay on capacity and indexes that the enterprise controls directly.</p>
+
+    <h2>When to use which knowledge pattern</h2>
+    <div class="dp-table-wrap">
+      <table class="dp-table">
+        <thead>
+          <tr><th scope="col">Pattern</th><th scope="col">Best fit</th><th scope="col">Main weakness</th><th scope="col">Governance rule</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Hybrid RAG</th><td>Large, fast-changing document stores (tickets, contracts, manuals)</td><td>Conflicting chunks; misses multi-hop links</td><td>Filter by caller ACL before prompt assembly</td></tr>
+          <tr><th scope="row">Curated LLM wiki</th><td>High-stakes policies, playbooks and institutional rules</td><td>Requires editorial review cadence</td><td>Agent drafts; named human owner approves</td></tr>
+          <tr><th scope="row">Knowledge graph + semantic layer</th><td>Entity resolution across systems, root-cause chains, plant topology</td><td>Needs schema discipline and edge stewardship</td><td>Scope read access per branch; approve new edges</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In practice, mature enterprise architectures combine all three. The knowledge graph resolves which records belong together across systems; the curated wiki supplies the authoritative business rule; hybrid RAG pulls the exact supporting text from recent cases. Defer heavy graph neural networks past year one (Book, Ch 08)—plain typed edges and disciplined entity IDs deliver the immediate value.</p>
+
+    <div class="dp-box">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Do not fine-tune frontier models on fast-changing ERP data; keep reasoning in the model and live facts in a governed context layer.</li>
+        <li>Use hybrid RAG (keyword + vector + permission filter) for large document stores, a curated LLM wiki for authoritative policies, and a knowledge graph for cross-system entity resolution and multi-hop links.</li>
+        <li>More context is not better: long, noisy prompts trigger "lost in the middle" accuracy drops, inflate KV cache memory and widen the prompt-injection surface.</li>
+        <li>Enforce least-privilege access control at retrieval time—before chunks reach the model—and require agents to cite sources or declare what is missing.</li>
+      </ul>
+    </div>
+
+    <div class="dp-box">
+      <h2>In the book</h2>
+      <ul>
+        <li><strong>Chapter 05 (Section 05.4):</strong> Context and memory controls inside the harness.</li>
+        <li><strong>Chapter 08:</strong> Data foundations, retrieval, entity resolution and knowledge graphs ("how is this connected to that?").</li>
+        <li><strong>Chapter 09:</strong> Semantic layers, data contracts and keeping restricted data on capacity you control.</li>
+      </ul>
+    </div>
+
+    <section class="dp-sources" data-deep-sources aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources</h2>
+      <ol>
+        <li>Hemanth Reganti, <cite>The Autonomous Enterprise</cite> (first edition, November 2026), Chapters 03, 05 (Section 05.4), 08, 09 and 15.</li>
+        <li>Patrick Lewis et al., &ldquo;Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,&rdquo; NeurIPS 2020, <a href="https://arxiv.org/abs/2005.11401" rel="noopener" target="_blank">arXiv:2005.11401</a>.</li>
+        <li>Nelson F. Liu et al., &ldquo;Lost in the Middle: How Language Models Use Long Contexts,&rdquo; Transactions of the ACL 2024, <a href="https://arxiv.org/abs/2307.03172" rel="noopener" target="_blank">arXiv:2307.03172</a>.</li>
+        <li>Aidan Hogan et al., &ldquo;Knowledge Graphs,&rdquo; ACM Computing Surveys 2021, <a href="https://arxiv.org/abs/2003.02320" rel="noopener" target="_blank">arXiv:2003.02320</a>.</li>
+        <li>Shitao Xiao et al., &ldquo;C-Pack: Packaged Resources To Advance General Chinese Embedding (BGE / bge-base-en-v1.5, 768 dimensions),&rdquo; 2023, <a href="https://arxiv.org/abs/2309.07597" rel="noopener" target="_blank">arXiv:2309.07597</a>.</li>
+      </ol>
+    </section>
+
+  </div>
+</section>
+<section class="section section-paper-2 dp-next-band" aria-labelledby="dp-next-title">
+  <div class="container narrow">
+    <p class="eyebrow">Put this chapter to work</p>
+    <h2 id="dp-next-title" class="h-sm">Continue the track or test your own company</h2>
+    <p>Score your company on the five decisions in two minutes, or ask the Research Lab a question grounded in the book.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="/check/">Take the 2-minute check</a>
+      <a class="btn btn-dark" href="/lab/">Open Research Lab</a>
+      <a class="btn btn-ghost" href="/deep/">All deep dives</a>
+    </div>
+    <nav class="dp-pager" aria-label="Chapter navigation">
+      <a class="dp-pager-link" href="/deep/inside-an-llm/"><span class="dp-pager-dir">Previous chapter</span><strong>02. Inside an LLM</strong></a>
+      <a class="dp-pager-link dp-pager-next" href="/deep/tools-and-mcp/"><span class="dp-pager-dir">Next chapter</span><strong>04. Tools &amp; MCP</strong></a>
+    </nav>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="/" aria-label="The Autonomous Enterprise: human-led, agent-operated, home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="3" fill="#F2622E"/><path fill="#141414" d="M5 23h3v4H5zM9.5 20h3v7h-3zM14 17h3v10h-3zM18.5 13h3v14h-3zM23 9h3v18h-3z"/></svg><span class="brand-text"><span class="brand-name">The Autonomous Enterprise</span> <span class="brand-sub">Human-led, agent-operated</span></span></a>
+      <p>Author, speaker and advisor on human-led, agent-operated enterprises.</p>
+      <p>&copy; 2026 Hemanth Reganti</p>
+      <p>We delete your information after your conversation is over. If you ask for a report, we delete your email as soon as it is sent. Published Lab posts stay public only if you choose to publish them.</p>
+    </div>
+    <div>
+      <ul class="footer-links" aria-label="Site">
+        <li><a href="/book/">Book</a></li>
+        <li><a href="/frameworks/">Frameworks</a></li>
+        <li><a href="/blueprints/">Blueprints</a></li>
+        <li><a href="/deep/">Deep dives</a></li>
+        <li><a href="/ideas/">Ideas</a></li>
+        <li><a href="/findings/">Findings</a></li>
+        <li><a href="/check/">Take the 2-minute check</a></li>
+        <li><a href="/lab/">Research Lab</a></li>
+        <li><a href="/speaking/">Speaking &amp; Advisory</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <ul class="footer-links footer-ext" aria-label="Elsewhere">
+        <li><a href="/contact/#press">Press kit</a></li>
+        <li><a href="https://www.amazon.com/dp/B0HS8HG6DP" rel="noopener" target="_blank">Amazon<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <li><a href="https://www.linkedin.com/in/hemanth-reganti-147153178/" rel="noopener" target="_blank">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<a class="guide-fab" href="/talk/" data-guide-open aria-haspopup="dialog"><span class="guide-fab-mark" aria-hidden="true"></span>Talk to the book</a>
+</body>
+</html>

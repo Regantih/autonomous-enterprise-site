@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02. Inside an LLM: tokens, attention, memory and sampling | Agents in Production | Human-Led Enterprise</title>
+<meta name="description" content="How language models turn text into tokens, attend across context, store the KV cache, sample words, and state guesses with confidence.">
+<meta name="author" content="Hemanth Reganti">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://humanledenterprise.com/deep/inside-an-llm/">
+<meta name="theme-color" content="#141414">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Human-Led Enterprise">
+<meta property="og:title" content="02. Inside an LLM: tokens, attention, memory and sampling | Agents in Production | Human-Led Enterprise">
+<meta property="og:description" content="How language models turn text into tokens, attend across context, store the KV cache, sample words, and state guesses with confidence.">
+<meta property="og:url" content="https://humanledenterprise.com/deep/inside-an-llm/">
+<meta property="og:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="02. Inside an LLM: tokens, attention, memory and sampling | Agents in Production | Human-Led Enterprise">
+<meta name="twitter:description" content="How language models turn text into tokens, attend across context, store the KV cache, sample words, and state guesses with confidence.">
+<meta name="twitter:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
+<meta name="twitter:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/oswald-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/early.js?v=ee294c315e"></script>
+<link rel="stylesheet" href="/assets/deep.css?v=20c7942a6a">
+<script src="/assets/deep-bpe.js?v=cea9645c99" defer></script>
+<script src="/assets/deep-labs.js?v=e682091fbb" defer></script>
+<link rel="stylesheet" href="/assets/styles.css?v=ee294c315e">
+<script src="/assets/site.js?v=ee294c315e" defer></script>
+<script src="/assets/guide.js?v=ee294c315e" defer></script>
+</head>
+<body class="has-fab">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="The Autonomous Enterprise: human-led, agent-operated, home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="3" fill="#F2622E"/><path fill="#141414" d="M5 23h3v4H5zM9.5 20h3v7h-3zM14 17h3v10h-3zM18.5 13h3v14h-3zM23 9h3v18h-3z"/></svg><span class="brand-text"><span class="brand-name">The Autonomous Enterprise</span> <span class="brand-sub">Human-led, agent-operated</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="nav-toggle-bars" aria-hidden="true"></span><span class="nav-toggle-label">Menu</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/book/">Book</a></li>
+        <li><a href="/blueprints/">Blueprints</a></li>
+        <li><a href="/deep/" aria-current="page">Deep dives</a></li>
+        <li><a href="/ideas/">Ideas</a></li>
+        <li><a href="/lab/">Research Lab</a></li>
+        <li><a href="/check/">Take the 2-minute check</a></li>
+        <li><a href="/speaking/">Speaking &amp; Advisory</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary header-cta" href="/talk/" data-guide-open>Talk to the book</a>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="page-head" aria-labelledby="page-title">
+  <div class="container">
+    <nav class="dp-crumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/deep/">Deep dives</a></li>
+    <li aria-current="page">Chapter 02: Inside an LLM</li>
+  </ol>
+</nav>
+    <p class="eyebrow">Chapter 02 of 09 &middot; Agents in production</p>
+    <h1 id="page-title">Inside an LLM: tokens, attention, memory and sampling</h1>
+    <p class="lead">You do not need to train a language model to govern one. You do need to understand how tokens, attention, the KV cache and temperature shape latency, memory, reliability and confident mistakes. By Hemanth Reganti, Alumnus of Harvard Business School.</p>
+  </div>
+</section>
+<nav class="dp-subnav" aria-label="Agents in production chapters">
+  <div class="container dp-subnav-inner">
+    <a class="dp-subnav-home" href="/deep/">Agents in production</a>
+    <ol class="dp-subnav-list">
+      <li><a href="/deep/big-picture/"><span class="dp-sn-num">01</span> Big picture</a></li>
+      <li><a href="/deep/inside-an-llm/" aria-current="page"><span class="dp-sn-num">02</span> Inside an LLM</a></li>
+      <li><a href="/deep/knowledge/"><span class="dp-sn-num">03</span> Knowledge</a></li>
+      <li><a href="/deep/tools-and-mcp/"><span class="dp-sn-num">04</span> Tools &amp; MCP</a></li>
+      <li><a href="/deep/memory-workflows-triggers/"><span class="dp-sn-num">05</span> Memory &amp; loops</a></li>
+      <li><a href="/deep/observability-and-evals/"><span class="dp-sn-num">06</span> Observability &amp; evals</a></li>
+      <li><a href="/deep/guardrails-and-red-teaming/"><span class="dp-sn-num">07</span> Guardrails &amp; red-teaming</a></li>
+      <li><a href="/deep/build-the-harness/"><span class="dp-sn-num">08</span> Build the harness</a></li>
+      <li><a href="/deep/unlearning/"><span class="dp-sn-num">09</span> Unlearning</a></li>
+    </ol>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="container narrow dp-article">
+
+    <h2>Why leaders and architects should look under the hood</h2>
+    <p>A large language model (LLM) is a neural network trained to predict the next token in a sequence of text given every token that came before it. In plain words, it is a very fast pattern-completion engine that reads your prompt and guesses the next piece of text one chunk at a time. Think of an experienced paralegal finishing a sentence from memory of thousands of prior contracts, without checking the filing cabinet unless you hand over the folder.</p>
+    <p>That single design fact explains almost every surprise teams hit in production. It explains why long prompts slow down an agent, why concurrent users exhaust GPU memory, why changing temperature alters repeatability, and why a model can state a wrong invoice number in a calm, confident voice.</p>
+    <p>In <cite>The Autonomous Enterprise</cite>, GPT-class language models read, extract, draft, explain and plan, while deterministic rules compute and post. Understanding how the model actually runs shows you where its strengths end and where the harness must take over.</p>
+
+    <h2>Step 1: Tokens and subword encoding</h2>
+    <p>A token is the smallest unit of text a language model reads or writes, usually a common word, a word fragment, a number chunk or a punctuation mark. In plain words, the model never sees English letters directly; it sees integer IDs from a fixed dictionary. Think of Scrabble tiles where common words like "the" or "invoice" come glued together on one tile, while rare part codes break into single letters.</p>
+    <p>Most modern models build that dictionary with Byte-Pair Encoding (BPE), introduced for neural text by Sennrich et al. (2016). BPE starts with individual UTF-8 bytes and repeatedly merges the most frequent adjacent pair in a training corpus into a new token ID. Common words collapse into single tokens. Rare strings—such as a Meridian part SKU, a messy ERP code or a non-English surname—split into many small tokens.</p>
+    <p>This matters in production for three reasons:</p>
+    <ul>
+      <li><strong>Context budgets count tokens, not words.</strong> A dense table of ERP codes burns far more tokens per word than plain prose.</li>
+      <li><strong>Arithmetic breaks across token boundaries.</strong> When a multi-digit number splits into awkward fragments, the model struggles to line up columns and add rows accurately. That is why the book keeps arithmetic over many rows in deterministic code or tabular models, never in a language model.</li>
+      <li><strong>Formatting overhead compounds in agent loops.</strong> Every JSON key, repeated system instruction and tool schema re-enters the model as tokens on every step of a loop.</li>
+    </ul>
+
+    <div class="dp-lab" data-deep-lab="tokenizer">
+      <noscript><p>Turn on JavaScript to run the live browser BPE tokenizer.</p></noscript>
+    </div>
+
+    <h2>Step 2: Embeddings turn token IDs into geometry</h2>
+    <p>An embedding is a list of floating-point numbers (a vector) that represents a token's meaning and role as a point in high-dimensional space. In plain words, the model translates each token ID into coordinates on a huge map where related ideas sit near each other. Think of a well-organized warehouse where bolts, washers and nuts sit in the same aisle, while accounting ledgers sit in another building.</p>
+    <p>At the very start of the network, the model looks up each token ID in an embedding table and adds a position signal so the network knows word order ("supplier paid Meridian" is not "Meridian paid supplier"). As the vector passes through dozens of transformer layers, each layer refines that point using surrounding context. The token "credit" starts in one generic spot and shifts toward "finance credit memo" when surrounded by "invoice", "shortfall" and "ledger".</p>
+
+    <h2>Step 3: Self-attention connects distant facts</h2>
+    <p>Self-attention is the mechanism that lets every token look back at every earlier token in the prompt and decide which ones matter right now. In plain words, when the model reads the word "it", attention looks back across the paragraph to find which invoice or shipment "it" refers to. Think of a spotlight operator shining bright beams on the three lines of a contract that answer the current question while dimming the rest of the page.</p>
+    <p>Introduced in Vaswani et al. (2017), attention creates three vectors for every token: a Query (what I am looking for), a Key (what I contain) and a Value (the information I pass forward if matched). The model compares the current token's Query against every prior token's Key, turns those match scores into weights that sum to 1, and takes a weighted blend of the Value vectors. Modern transformers run many attention "heads" in parallel—one head might track grammar, another tracks dates, and another links a purchase order ID to a receipt line.</p>
+
+    <details class="dp-curious">
+      <summary>For the curious: scaled dot-product attention</summary>
+      <p>Vaswani et al. (2017) define one attention head over matrices of Queries <code>Q</code>, Keys <code>K</code> and Values <code>V</code> with head dimension <code>d_k</code> as:</p>
+      <code class="dp-formula">Attention(Q, K, V) = softmax( (Q · K^T) / sqrt(d_k) ) · V</code>
+      <p>Dividing by <code>sqrt(d_k)</code> keeps dot products from growing too large, so the <code>softmax</code> weights stay smooth and informative rather than collapsing onto a single token.</p>
+    </details>
+
+    <h2>Step 4: Prefill, decode and the KV cache</h2>
+    <p>When an enterprise agent calls a model, the serving engine runs two very different phases: prefill and decode (Pope et al., 2023).</p>
+    <ul>
+      <li><strong>Prefill</strong> processes your entire input prompt—system instructions, tool schemas, retrieved documents and conversation history—all at once in parallel. It is compute-heavy and produces the very first output token. The time until that first token arrives is Time to First Token (TTFT).</li>
+      <li><strong>Decode</strong> generates the reply one token at a time. Each new token depends on the token just produced, so decode cannot run ahead in parallel. It is limited by how fast the chip can move model weights and cached state out of memory.</li>
+    </ul>
+    <p>To avoid recomputing the Key and Value vectors of every earlier token on every decode step, the serving engine stores them in GPU memory inside the <strong>KV cache</strong> (key-value cache). In plain words, the KV cache is the model's short-term scratchpad for one active request. Think of a chef keeping chopped onions in bowls on the counter instead of walking back to the pantry and chopping a fresh onion for every spoonful of soup.</p>
+
+    <h3>Why context length and concurrency cost memory</h3>
+    <p>The KV cache solves compute waste, but it creates a hard memory bill. Every token in the active context adds Key and Value vectors across every layer and every attention head. Double the context length, and you double the KV cache per request. Multiply by the number of concurrent users or parallel agent loops sharing one GPU pool, and KV cache memory quickly rivals or exceeds the size of the model weights themselves.</p>
+
+    <details class="dp-curious">
+      <summary>For the curious: how KV cache memory scales</summary>
+      <p>For one active request of length <code>S</code> tokens, the KV cache size grows linearly with sequence length, layer count and batch concurrency:</p>
+      <code class="dp-formula">KV_bytes = 2 × B × S × L × H_kv × d_head × bytes_per_element</code>
+      <p>Here <code>2</code> accounts for Keys and Values, <code>B</code> is concurrent requests in the batch, <code>S</code> is tokens in context, <code>L</code> is transformer layers, <code>H_kv</code> is key-value heads, and <code>d_head</code> is the head dimension. Because <code>B × S</code> sits directly in the product, bloated agent prompts cut your maximum concurrency and drive up infrastructure capacity.</p>
+    </details>
+
+    <p>This is why <cite>The Autonomous Enterprise</cite> treats prompt hygiene and context budgets as architectural controls, not cosmetic polish. At Meridian, an agent loop that blindly appends raw ERP payloads on every turn bloats <code>S</code>, slows TTFT, shrinks concurrency and raises inference spend across the model gateway. Note also the self-hosting rule from Chapter 03.14.3 of the book: owned inference capacity is sized by high-availability minimums and steady utilization (above about 50%, illustrative), not peak demo throughput, and must sit behind the same model gateway as API providers.</p>
+
+    <h2>One token's journey: an eight-step storyboard</h2>
+    <p>Follow one Meridian invoice-exception prompt from the moment an agent sends text to the moment the model emits the next token.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 440" role="img" aria-label="Numbered eight-step storyboard of how an LLM processes a Meridian invoice prompt into a sampled token">
+        <title>Storyboard: Inside one LLM call on a Meridian invoice prompt</title>
+        <desc>Eight steps: prompt text, BPE tokenization, token embeddings plus position, prefill attention, writing Keys and Values to the KV cache, logits over the vocabulary, temperature and sampling, and appending the chosen token for the next decode step.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="440" rx="6"/>
+        <rect class="dp-svg-box" x="20" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="42" cy="46" r="13"/><text class="dp-svg-badge-text" x="42" y="51">1</text>
+        <text class="dp-svg-title" x="62" y="51">Prompt enters</text>
+        <text class="dp-svg-text" x="32" y="78">Agent sends policy,</text>
+        <text class="dp-svg-text" x="32" y="96">PO-88210, receipt</text>
+        <text class="dp-svg-text" x="32" y="114">and invoice text to</text>
+        <text class="dp-svg-text" x="32" y="132">the model gateway.</text>
+
+        <line class="dp-svg-arrow" x1="185" y1="106" x2="205" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="205,101 213,106 205,111"/>
+
+        <rect class="dp-svg-box" x="213" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="235" cy="46" r="13"/><text class="dp-svg-badge-text" x="235" y="51">2</text>
+        <text class="dp-svg-title" x="255" y="51">BPE tokens</text>
+        <text class="dp-svg-text" x="225" y="78">Tokenizer splits text</text>
+        <text class="dp-svg-text" x="225" y="96">into integer IDs.</text>
+        <text class="dp-svg-text" x="225" y="114">Rare SKU codes split</text>
+        <text class="dp-svg-text" x="225" y="132">into several tokens.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="106" x2="398" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="398,101 406,106 398,111"/>
+
+        <rect class="dp-svg-box" x="406" y="24" width="165" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="428" cy="46" r="13"/><text class="dp-svg-badge-text" x="428" y="51">3</text>
+        <text class="dp-svg-title" x="448" y="51">Embeddings</text>
+        <text class="dp-svg-text" x="418" y="78">Each token ID maps</text>
+        <text class="dp-svg-text" x="418" y="96">to a vector plus its</text>
+        <text class="dp-svg-text" x="418" y="114">position in the</text>
+        <text class="dp-svg-text" x="418" y="132">sequence.</text>
+
+        <line class="dp-svg-arrow" x1="571" y1="106" x2="591" y2="106"/>
+        <polygon class="dp-svg-arrow-head" points="591,101 599,106 591,111"/>
+
+        <rect class="dp-svg-box" x="599" y="24" width="141" height="165" rx="5"/>
+        <circle class="dp-svg-badge" cx="621" cy="46" r="13"/><text class="dp-svg-badge-text" x="621" y="51">4</text>
+        <text class="dp-svg-title" x="641" y="51">Prefill</text>
+        <text class="dp-svg-text" x="611" y="78">Layers attend</text>
+        <text class="dp-svg-text" x="611" y="96">across all prompt</text>
+        <text class="dp-svg-text" x="611" y="114">tokens in one</text>
+        <text class="dp-svg-text" x="611" y="132">parallel pass.</text>
+
+        <path class="dp-svg-arrow" d="M 670 189 L 670 218 L 102 218 L 102 238"/>
+        <polygon class="dp-svg-arrow-head" points="97,238 102,246 107,238"/>
+
+        <rect class="dp-svg-box-accent" x="20" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="42" cy="268" r="13"/><text class="dp-svg-badge-text" x="42" y="273">5</text>
+        <text class="dp-svg-title" x="62" y="273">KV cache</text>
+        <text class="dp-svg-text" x="32" y="300">Keys and Values stay</text>
+        <text class="dp-svg-text" x="32" y="318">in GPU memory so</text>
+        <text class="dp-svg-text" x="32" y="336">decode reuses them</text>
+        <text class="dp-svg-text" x="32" y="354">without recomputing.</text>
+
+        <line class="dp-svg-arrow" x1="185" y1="330" x2="205" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="205,325 213,330 205,335"/>
+
+        <rect class="dp-svg-box" x="213" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="235" cy="268" r="13"/><text class="dp-svg-badge-text" x="235" y="273">6</text>
+        <text class="dp-svg-title" x="255" y="273">Vocab scores</text>
+        <text class="dp-svg-text" x="225" y="300">Final layer outputs a</text>
+        <text class="dp-svg-text" x="225" y="318">raw score (logit) for</text>
+        <text class="dp-svg-text" x="225" y="336">every token in the</text>
+        <text class="dp-svg-text" x="225" y="354">model vocabulary.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="330" x2="398" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="398,325 406,330 398,335"/>
+
+        <rect class="dp-svg-box-ink" x="406" y="246" width="165" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="428" cy="268" r="13"/><text class="dp-svg-badge-text" x="428" y="273">7</text>
+        <text class="dp-svg-title-inv" x="448" y="273">Sample next</text>
+        <text class="dp-svg-text-inv" x="418" y="300">Temperature scales</text>
+        <text class="dp-svg-text-inv" x="418" y="318">logits; sampler picks</text>
+        <text class="dp-svg-text-inv" x="418" y="336">one token from the</text>
+        <text class="dp-svg-text-inv" x="418" y="354">probability curve.</text>
+
+        <line class="dp-svg-arrow" x1="571" y1="330" x2="591" y2="330"/>
+        <polygon class="dp-svg-arrow-head" points="591,325 599,330 591,335"/>
+
+        <rect class="dp-svg-box" x="599" y="246" width="141" height="168" rx="5"/>
+        <circle class="dp-svg-badge" cx="621" cy="268" r="13"/><text class="dp-svg-badge-text" x="621" y="273">8</text>
+        <text class="dp-svg-title" x="641" y="273">Decode loop</text>
+        <text class="dp-svg-text" x="611" y="300">New token appends</text>
+        <text class="dp-svg-text" x="611" y="318">to context. Steps</text>
+        <text class="dp-svg-text" x="611" y="336">5–7 repeat until</text>
+        <text class="dp-svg-text" x="611" y="354">stop token fires.</text>
+      </svg>
+      <figcaption>One LLM inference call: prefill runs in parallel across the prompt, then decode loops one token at a time using the KV cache.</figcaption>
+    </figure>
+
+    <h2>Step 5: Temperature and sampling</h2>
+    <p>At the end of every forward pass, the model does not output one answer. It outputs a raw score (called a logit) for every token in its vocabulary, then converts those scores into probabilities that sum to 1.</p>
+    <p>Temperature is a scaling knob applied to those raw scores before sampling the next token. In plain words, low temperature makes the model pick the safest, most predictable next word; high temperature flattens the odds so surprising words get a turn. Think of choosing a restaurant: at low temperature you always pick your top-rated regular spot; at high temperature you spin a wheel across every cafe in the neighborhood.</p>
+
+    <details class="dp-curious">
+      <summary>For the curious: temperature-scaled softmax</summary>
+      <p>Given raw logit <code>z_i</code> for vocabulary token <code>i</code> and temperature <code>T &gt; 0</code>, the probability of sampling token <code>i</code> is:</p>
+      <code class="dp-formula">P(i) = exp(z_i / T) / sum_j exp(z_j / T)</code>
+      <p>As <code>T</code> approaches 0, the largest logit dominates and sampling becomes nearly greedy. As <code>T</code> rises toward 1 or above, probabilities flatten and outputs grow more varied. Production samplers often pair temperature with top-p (nucleus) sampling (Holtzman et al., 2020), which trims the long tail of unlikely tokens before drawing.</p>
+    </details>
+
+    <p>For enterprise agents that extract fields, choose tools or draft policy-bound proposals, teams keep temperature low (such as 0.1 or 0). Low temperature narrows variation, though even at temperature 0 floating-point batching differences on GPUs can still produce small non-deterministic shifts. Never rely on temperature 0 alone as a safety control; deterministic validation belongs in the harness.</p>
+
+    <div class="dp-lab" data-deep-lab="sample">
+      <noscript><p>Turn on JavaScript to run the live Workers AI temperature comparison lab.</p></noscript>
+    </div>
+
+    <h2>Why models state guesses with confidence</h2>
+    <p>Hallucination is a model generating convincing, fluent text that contradicts facts or invents records that do not exist. In plain words, the model is trained to sound coherent and helpful, not to stop and verify whether a purchase order really exists in your database. Think of an improvisational actor who never breaks character—if you ask about a missing prop, they invent one smoothly to keep the scene moving.</p>
+    <p>Three mechanisms create confident guesses:</p>
+    <ol>
+      <li><strong>Next-token training rewards fluency.</strong> During pretraining and post-training, the model learns that crisp, authoritative prose gets rewarded. Saying "I do not know" rarely appears in standard corporate documents unless the system explicitly trains and prompts for refusal.</li>
+      <li><strong>Raw probabilities are poorly calibrated.</strong> As Guo et al. (2017) showed for modern neural networks, a model's stated confidence often runs far ahead of its real accuracy on out-of-distribution inputs. A model can assign high token probability to a fabricated policy clause simply because those words often appear together.</li>
+      <li><strong>Parametric memory goes stale.</strong> Weights are frozen when training ends. A model cannot know that Meridian updated a supplier's remittance rules yesterday unless retrieval hands it that live record.</li>
+    </ol>
+    <p>In <cite>The Autonomous Enterprise</cite> (Chapters 04.3 and 04.12), the answer is never "hope the next model stops guessing." The answer is structural: ground the model in live records, require citations or an explicit "missing information" reply, calibrate confidence scores on your own evaluation set (so among cases scored 0.9, about 90% are genuinely right), and route uncertain or high-materiality proposals to a person.</p>
+
+    <h2>Choosing the right model family for the job</h2>
+    <p>Once you see how an LLM works, you see why "LLM for everything" fails. GPT-class models excel at reading messy text, summarizing cases, drafting explanations and planning tool calls. They are weak at exact arithmetic across tables, hard constraint optimization and calibrated risk scoring over structured rows. Pair them with small language models for narrow routing, tabular foundation models for row-level predictions, classical time-series models for forecasts (such as a 13-week cash forecast with 10th, 50th and 90th percentiles), and deterministic rules or solvers for policy checks and postings.</p>
+
+    <div class="dp-box">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Models read integer token IDs created by BPE merges, not characters; messy ERP codes and tables consume more tokens and make model arithmetic unreliable.</li>
+        <li>Self-attention links distant facts in a prompt, while the KV cache stores past Keys and Values so decode does not recompute the prompt on every token.</li>
+        <li>KV cache memory scales with context length times concurrency (<code>B × S</code>), so bloated agent prompts directly reduce throughput and raise capacity needs.</li>
+        <li>Low temperature narrows sampling variation for structured agent tasks, but deterministic harness checks—not temperature 0—enforce safety.</li>
+        <li>Models state guesses confidently because next-token training rewards fluency; fight this with live grounding, calibration on your own data and human approval gates.</li>
+      </ul>
+    </div>
+
+    <div class="dp-box">
+      <h2>In the book</h2>
+      <ul>
+        <li><strong>Chapter 04 (Sections 04.3 and 04.12):</strong> How language models work, their failure modes, calibration and grounding.</li>
+        <li><strong>Chapter 03 (Section 03.14.3):</strong> Model gateway, inference routing and the self-hosting break-even test.</li>
+        <li><strong>Chapter 07:</strong> Matching each step to the right model family and setting the decision threshold.</li>
+      </ul>
+    </div>
+
+    <section class="dp-sources" data-deep-sources aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources</h2>
+      <ol>
+        <li>Hemanth Reganti, <cite>The Autonomous Enterprise</cite> (first edition, November 2026), Chapters 03 (Section 03.14.3), 04 (Sections 04.3, 04.12) and 07.</li>
+        <li>Ashish Vaswani et al., &ldquo;Attention Is All You Need,&rdquo; NeurIPS 2017, <a href="https://arxiv.org/abs/1706.03762" rel="noopener" target="_blank">arXiv:1706.03762</a>.</li>
+        <li>Rico Sennrich, Barry Haddow and Alexandra Birch, &ldquo;Neural Machine Translation of Rare Words with Subword Units,&rdquo; ACL 2016, <a href="https://arxiv.org/abs/1508.07909" rel="noopener" target="_blank">arXiv:1508.07909</a>.</li>
+        <li>Reiner Pope et al., &ldquo;Efficiently Scaling Transformer Inference,&rdquo; MLSys 2023, <a href="https://arxiv.org/abs/2211.05102" rel="noopener" target="_blank">arXiv:2211.05102</a>.</li>
+        <li>Ari Holtzman et al., &ldquo;The Curious Case of Neural Text Degeneration,&rdquo; ICLR 2020, <a href="https://arxiv.org/abs/1904.09751" rel="noopener" target="_blank">arXiv:1904.09751</a>.</li>
+        <li>Chuan Guo et al., &ldquo;On Calibration of Modern Neural Networks,&rdquo; ICML 2017, <a href="https://arxiv.org/abs/1706.04599" rel="noopener" target="_blank">arXiv:1706.04599</a>.</li>
+      </ol>
+    </section>
+
+  </div>
+</section>
+<section class="section section-paper-2 dp-next-band" aria-labelledby="dp-next-title">
+  <div class="container narrow">
+    <p class="eyebrow">Put this chapter to work</p>
+    <h2 id="dp-next-title" class="h-sm">Continue the track or test your own company</h2>
+    <p>Score your company on the five decisions in two minutes, or ask the Research Lab a question grounded in the book.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="/check/">Take the 2-minute check</a>
+      <a class="btn btn-dark" href="/lab/">Open Research Lab</a>
+      <a class="btn btn-ghost" href="/deep/">All deep dives</a>
+    </div>
+    <nav class="dp-pager" aria-label="Chapter navigation">
+      <a class="dp-pager-link" href="/deep/big-picture/"><span class="dp-pager-dir">Previous chapter</span><strong>01. Big picture</strong></a>
+      <a class="dp-pager-link dp-pager-next" href="/deep/knowledge/"><span class="dp-pager-dir">Next chapter</span><strong>03. Knowledge</strong></a>
+    </nav>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="/" aria-label="The Autonomous Enterprise: human-led, agent-operated, home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="3" fill="#F2622E"/><path fill="#141414" d="M5 23h3v4H5zM9.5 20h3v7h-3zM14 17h3v10h-3zM18.5 13h3v14h-3zM23 9h3v18h-3z"/></svg><span class="brand-text"><span class="brand-name">The Autonomous Enterprise</span> <span class="brand-sub">Human-led, agent-operated</span></span></a>
+      <p>Author, speaker and advisor on human-led, agent-operated enterprises.</p>
+      <p>&copy; 2026 Hemanth Reganti</p>
+      <p>We delete your information after your conversation is over. If you ask for a report, we delete your email as soon as it is sent. Published Lab posts stay public only if you choose to publish them.</p>
+    </div>
+    <div>
+      <ul class="footer-links" aria-label="Site">
+        <li><a href="/book/">Book</a></li>
+        <li><a href="/frameworks/">Frameworks</a></li>
+        <li><a href="/blueprints/">Blueprints</a></li>
+        <li><a href="/deep/">Deep dives</a></li>
+        <li><a href="/ideas/">Ideas</a></li>
+        <li><a href="/findings/">Findings</a></li>
+        <li><a href="/check/">Take the 2-minute check</a></li>
+        <li><a href="/lab/">Research Lab</a></li>
+        <li><a href="/speaking/">Speaking &amp; Advisory</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <ul class="footer-links footer-ext" aria-label="Elsewhere">
+        <li><a href="/contact/#press">Press kit</a></li>
+        <li><a href="https://www.amazon.com/dp/B0HS8HG6DP" rel="noopener" target="_blank">Amazon<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <li><a href="https://www.linkedin.com/in/hemanth-reganti-147153178/" rel="noopener" target="_blank">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<a class="guide-fab" href="/talk/" data-guide-open aria-haspopup="dialog"><span class="guide-fab-mark" aria-hidden="true"></span>Talk to the book</a>
+</body>
+</html>
