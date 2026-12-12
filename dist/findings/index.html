@@ -30,11 +30,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/oswald-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/early.js?v=05546daf98"></script>
+<script src="/assets/early.js?v=7dd8ed09c5"></script>
 <link rel="stylesheet" href="/assets/findings.css?v=59511c1020">
-<link rel="stylesheet" href="/assets/styles.css?v=05546daf98">
-<script src="/assets/site.js?v=05546daf98" defer></script>
-<script src="/assets/guide.js?v=05546daf98" defer></script>
+<link rel="stylesheet" href="/assets/styles.css?v=7dd8ed09c5">
+<script src="/assets/site.js?v=7dd8ed09c5" defer></script>
+<script src="/assets/guide.js?v=7dd8ed09c5" defer></script>
 </head>
 <body class="has-fab">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -46,6 +46,7 @@
       <ul>
         <li><a href="/book/">Book</a></li>
         <li><a href="/blueprints/">Blueprints</a></li>
+        <li><a href="/deep/">Deep dives</a></li>
         <li><a href="/ideas/" aria-current="page">Ideas</a></li>
         <li><a href="/lab/">Research Lab</a></li>
         <li><a href="/check/">Take the 2-minute check</a></li>
@@ -111,7 +112,7 @@
 <li>Every action leaves a trace: who acted, for whom, under which policy, with what evidence.</li>
 </ul></div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> Chapter 01 (Section 01.1.3); Chapters 04, 05, 21 to 26</p>
+        <p class="fn-meta"><b>In the book:</b> Chapter 01 (Section 01.1.3); Chapters 04, 05, 21 to 26 &middot; <b>Deep dive:</b> <a href="/deep/big-picture/">Chapter 01: From demo to production</a></p>
       </article>
       <article class="fn-item" id="autonomy-levels">
         <p class="fn-num" aria-hidden="true">02</p>
@@ -150,7 +151,7 @@
 <h4>Up on evidence, down by rule</h4>
 <p>A step moves up one level at a time, on evidence, and a named body decides. Triggers drop it one level automatically: an error above a threshold, a failed data quality gate, a change in the process or the model, or an audit finding. Promotion is never automatic. A chain of work across platforms runs only as high as its weakest link.</p></div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> Chapter 01 (Sections 01.5.1 to 01.5.7); Chapter 22 (Section 22.8); Toolkit C (Section 29.4)</p>
+        <p class="fn-meta"><b>In the book:</b> Chapter 01 (Sections 01.5.1 to 01.5.7); Chapter 22 (Section 22.8); Toolkit C (Section 29.4) &middot; <b>Deep dive:</b> <a href="/deep/inside-an-llm/">Chapter 02: Inside an LLM</a></p>
       </article>
       <article class="fn-item" id="harness">
         <p class="fn-num" aria-hidden="true">03</p>
@@ -178,7 +179,7 @@
 <blockquote>Capability sets the ceiling of what is possible; governance sets the level that is allowed; the lower applies.</blockquote>
 <p>No agent may propose changes to its own limits or permissions.</p></div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> Chapter 01 (Section 01.2.3); Chapter 05 (Section 05.8.1); Chapter 22 (Sections 22.3, 22.8)</p>
+        <p class="fn-meta"><b>In the book:</b> Chapter 01 (Section 01.2.3); Chapter 05 (Section 05.8.1); Chapter 22 (Sections 22.3, 22.8) &middot; <b>Deep dive:</b> <a href="/deep/build-the-harness/">Chapter 08: Build the harness</a></p>
       </article>
       <article class="fn-item" id="agents-decide">
         <p class="fn-num" aria-hidden="true">04</p>
@@ -201,7 +202,7 @@
 <h4>The pattern across domains</h4>
 <p>From finance and procurement to supply chain, people, IT, tax, safety and legal, the book finds one pattern. Agents investigate, match, draft and monitor. Deterministic engines compute and post. Named people sign, release money, and decide about safety and about people. Much of the value comes from faster decisions and released working capital, not saved hours.</p></div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> Chapter 12 (Sections 12.2.2, 12.3); Chapter 01 (Section 01.4.2); Part II, Chapters 12 to 19</p>
+        <p class="fn-meta"><b>In the book:</b> Chapter 12 (Sections 12.2.2, 12.3); Chapter 01 (Section 01.4.2); Part II, Chapters 12 to 19 &middot; <b>Deep dive:</b> <a href="/deep/tools-and-mcp/">Chapter 04: Tools and MCP</a></p>
       </article>
       <article class="fn-item" id="weakest-link">
         <p class="fn-num" aria-hidden="true">05</p>
@@ -227,7 +228,7 @@
 <p>Count a retirement only when it lasts: the flow is switched off, its users confirm that no workaround replaced it, and the outcome it served holds or improves for two quarters. People approve every retirement at a human gate. Agents never do.</p>
 <blockquote>Before a layer gets a bigger budget, show evidence that the layer beneath it is ready. A board that funds agents first and data second pays twice.</blockquote></div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> Chapter 10 (Sections 10.1, 10.2, 10.12); Chapter 01 (Section 01.4.2); Chapter 26 (Section 26.2)</p>
+        <p class="fn-meta"><b>In the book:</b> Chapter 10 (Sections 10.1, 10.2, 10.12); Chapter 01 (Section 01.4.2); Chapter 26 (Section 26.2) &middot; <b>Deep dive:</b> <a href="/deep/knowledge/">Chapter 03: Knowledge</a></p>
       </article>
       <article class="fn-item" id="decision-in-a-task">
         <p class="fn-num" aria-hidden="true">06</p>
@@ -261,7 +262,7 @@
 <h4>New roles</h4>
 <p>Agents are owned by a role. The book's role catalog includes the agent business owner, agent supervisor, agent instruction designer, AgentOps analyst, evaluation engineer, AI controls analyst, AI FinOps analyst and platform agent specialist.</p></div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> Chapter 24 (Sections 24.1.4, 24.3, 24.7.1, 24.10); Chapter 05 (Section 05.11)</p>
+        <p class="fn-meta"><b>In the book:</b> Chapter 24 (Sections 24.1.4, 24.3, 24.7.1, 24.10); Chapter 05 (Section 05.11) &middot; <b>Deep dive:</b> <a href="/deep/memory-workflows-triggers/">Chapter 05: Memory, workflows and triggers</a></p>
       </article>
       <article class="fn-item" id="kill-switch">
         <p class="fn-num" aria-hidden="true">07</p>
@@ -284,7 +285,7 @@
 <h4>Outside agents at the front door</h4>
 <p>Supplier, bank and customer agents that call your systems are treated like a new trading partner that never sleeps: one door, the least access it needs, and closer watch than your own agents. They earn trust in tiers, from T0 (unknown, logged and refused) to T3 (act within limits, after 90 days at the read tier without a material finding). No tier allows payment release, bank-data changes, credit-limit changes or user administration. Revocation happens at the gateway within five minutes (illustrative target).</p></div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> Chapter 05 (Sections 05.5.3, 05.8.4); Chapter 23 (Sections 23.3, 23.4); Chapter 01 (Section 01.5.5)</p>
+        <p class="fn-meta"><b>In the book:</b> Chapter 05 (Sections 05.5.3, 05.8.4); Chapter 23 (Sections 23.3, 23.4); Chapter 01 (Section 01.5.5) &middot; <b>Deep dive:</b> <a href="/deep/guardrails-and-red-teaming/">Chapter 07: Guardrails and red-teaming</a></p>
       </article>
       <article class="fn-item" id="whether-it-pays">
         <p class="fn-num" aria-hidden="true">08</p>
@@ -314,7 +315,7 @@
 <p>A pilot answers one question: should this agent move toward production, and at which level? Acceptance criteria are signed before the build and never adjusted after the results arrive. A pilot that cannot end in “stop” is not a pilot. A stop on evidence is a result.</p>
 <p>Keep a contribution account for each agent: what it consumed, what it produced, and its net contribution after every cost.</p></div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> Chapter 21 (Sections 21.7, 21.11); Chapter 01 (Section 01.9.2); Chapter 25 (Section 25.4); Chapter 26 (Section 26.6)</p>
+        <p class="fn-meta"><b>In the book:</b> Chapter 21 (Sections 21.7, 21.11); Chapter 01 (Section 01.9.2); Chapter 25 (Section 25.4); Chapter 26 (Section 26.6) &middot; <b>Deep dive:</b> <a href="/deep/observability-and-evals/">Chapter 06: Observability and evals</a></p>
       </article>
     </div>
   </div>
@@ -346,6 +347,7 @@
         <li><a href="/book/">Book</a></li>
         <li><a href="/frameworks/">Frameworks</a></li>
         <li><a href="/blueprints/">Blueprints</a></li>
+        <li><a href="/deep/">Deep dives</a></li>
         <li><a href="/ideas/">Ideas</a></li>
         <li><a href="/findings/">Findings</a></li>
         <li><a href="/check/">Take the 2-minute check</a></li>

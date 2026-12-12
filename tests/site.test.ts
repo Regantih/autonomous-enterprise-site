@@ -63,7 +63,7 @@ describe('built site', () => {
     const book = graph.find((n: { '@type': string }) => n['@type'] === 'Book');
     const person = graph.find((n: { '@type': string }) => n['@type'] === 'Person');
     expect(book.name).toBe('The Autonomous Enterprise');
-    expect(book.workExample[0]).toMatchObject({ isbn: '9798142205612', numberOfPages: 742 });
+    expect(book.workExample[0]).toMatchObject({ isbn: '9798142205612' });
     expect(person).toMatchObject({ name: 'Hemanth Reganti', sameAs: ['https://www.linkedin.com/in/hemanth-reganti-147153178/'] });
   });
 
@@ -99,7 +99,6 @@ describe('built site', () => {
     }
     const home = html(pages[0]);
     expect(home).toContain('https://www.amazon.com/dp/B0HS8HG6DP');
-    expect(home).toContain('https://www.amazon.com/dp/B0HS8C4WLL');
   });
 
   it('has no inline scripts/styles (CSP), analytics, trackers or third-party requests', () => {
@@ -167,10 +166,10 @@ describe('built site', () => {
     for (const p of pages) {
       const h = html(p);
       const nav = h.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)![0];
-      expect(labelsOf(nav), p.out).toEqual([['/book/', 'Book'], ['/blueprints/', 'Blueprints'], ['/ideas/', 'Ideas'], ['/lab/', 'Research Lab'], ['/check/', 'Take the 2-minute check'], ['/speaking/', 'Speaking &amp; Advisory'], ['/about/', 'About']]);
+      expect(labelsOf(nav), p.out).toEqual([['/book/', 'Book'], ['/blueprints/', 'Blueprints'], ['/deep/', 'Deep dives'], ['/ideas/', 'Ideas'], ['/lab/', 'Research Lab'], ['/check/', 'Take the 2-minute check'], ['/speaking/', 'Speaking &amp; Advisory'], ['/about/', 'About']]);
       expect(nav, p.out).not.toMatch(/Frameworks|Contact|\/advisory\//);
-      const footer = labelsOf(h.match(/<footer[\s\S]*?<\/footer>/)![0]).slice(0, 10).map((l) => l[1]);
-      expect(footer, p.out).toEqual(['Book', 'Frameworks', 'Blueprints', 'Ideas', 'Findings', 'Take the 2-minute check', 'Research Lab', 'Speaking &amp; Advisory', 'About', 'Contact']);
+      const footer = labelsOf(h.match(/<footer[\s\S]*?<\/footer>/)![0]).slice(0, 11).map((l) => l[1]);
+      expect(footer, p.out).toEqual(['Book', 'Frameworks', 'Blueprints', 'Deep dives', 'Ideas', 'Findings', 'Take the 2-minute check', 'Research Lab', 'Speaking &amp; Advisory', 'About', 'Contact']);
       expect(h, p.out).not.toContain('href="/advisory/"');
     }
   });

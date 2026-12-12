@@ -54,7 +54,10 @@ function list(input: Input, key: string): string[] {
 
 class Checker {
   errors: Record<string, string> = {};
-  constructor(private input: Input) {}
+  private input: Input;
+  constructor(input: Input) {
+    this.input = input;
+  }
 
   str(key: string, label: string, opts: { required?: boolean; max: number; min?: number }): string {
     const v = text(this.input, key);

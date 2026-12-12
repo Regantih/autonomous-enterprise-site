@@ -8,6 +8,8 @@ import { BP_DATA_FILES, blueprintVars, breadcrumb, pager, subnav } from './bluep
 import { graphsVars } from './graphs-static.mjs';
 import { unsVars } from './uns-static.mjs';
 import { TEAM_DATA_FILE, loadTeam, teamKnowledge, teamVars } from './team-static.mjs';
+import { DEEP_CHAPTERS, FINDING_DEEP_MAP, deepCards, deepCrumb, deepPager, deepSubnav } from './deep-static.mjs';
+import { checkDeepDist } from './check-deep.mjs';
 import { buildGraphs, writeGraphs } from '../tools/build-graphs.mjs';
 import vm from 'node:vm';
 
@@ -92,6 +94,24 @@ export const PAGES = [
       'Blueprints to reimagine enterprise work with AI agents: a reference architecture, workflow swimlanes, a controls library and a designer, all aligned across every layer.',
     sitemap: true, priority: '0.9',
   },
+  {
+    src: 'deep.html', out: 'deep/index.html', path: '/deep/', nav: 'DEEP', deep: 'hub',
+    title: 'Agents in Production: Eight Deep Dives | Human-Led Enterprise',
+    description:
+      'An eight-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, with live browser and Workers AI labs.',
+    sitemap: true, priority: '0.9',
+  },
+  ...DEEP_CHAPTERS.map((ch) => ({
+    src: `deep-${ch.slug}.html`,
+    out: `deep/${ch.slug}/index.html`,
+    path: ch.path,
+    nav: 'DEEP',
+    deep: ch.slug,
+    title: `${ch.num}. ${ch.title} | Agents in Production | Human-Led Enterprise`,
+    description: ch.summary,
+    sitemap: true,
+    priority: '0.8',
+  })),
   {
     src: 'reimagine.html', out: 'reimagine/index.html', path: '/reimagine/', nav: 'BLUEPRINTS', vz: true,
     title: 'Reimagine Your Operations: Apply the Book to Your Estate | Human-Led Enterprise',
@@ -451,7 +471,7 @@ function findingsVars() {
           <summary>${esc(f.explore)}</summary>
           <div>${f.deep}</div>
         </details>
-        <p class="fn-meta"><b>In the book:</b> ${esc(f.chapters)}</p>
+        <p class="fn-meta"><b>In the book:</b> ${esc(f.chapters)}${FINDING_DEEP_MAP[f.slug] ? ` &middot; <b>Deep dive:</b> <a href="${FINDING_DEEP_MAP[f.slug].path}">${esc(FINDING_DEEP_MAP[f.slug].label)}</a>` : ''}</p>
       </article>`;
     })
     .join('\n      ');
@@ -467,7 +487,7 @@ export function build() {
   for (const f of readdirSync(join(SRC, 'static'))) cpSync(join(SRC, 'static', f), join(DIST, f), { recursive: true });
 
   const layout = read(join(SRC, 'partials', 'layout.html'));
-  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', 'check-core.js', 'check-ui.js', 'check.css', 'lab-ui.js', 'lab.css', 'findings.css', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
+  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', 'check-core.js', 'check-ui.js', 'check.css', 'lab-ui.js', 'lab.css', 'findings.css', 'deep.css', 'deep-bpe.js', 'deep-labs.js', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
 
   const bpVars = blueprintVars(join(SRC, 'assets'));
   const recording = writeRecording();
@@ -517,12 +537,21 @@ export function build() {
               ? `<link rel="stylesheet" href="${assetUrl('check.css')}">\n<script src="${checkData}" defer></script>\n<script src="${assetUrl('check-core.js')}" defer></script>\n<script src="${assetUrl('check-ui.js')}" defer></script>\n`
             : page.src === 'lab.html'
               ? `<link rel="stylesheet" href="${assetUrl('lab.css')}">\n<script src="${assetUrl('lab-ui.js')}" defer></script>\n`
+            : page.deep
+              ? `<link rel="stylesheet" href="${assetUrl('deep.css')}">\n` +
+                (page.deep === 'inside-an-llm' ? `<script src="${assetUrl('deep-bpe.js')}" defer></script>\n` : '') +
+                (['inside-an-llm', 'knowledge', 'guardrails-and-red-teaming'].includes(page.deep) ? `<script src="${assetUrl('deep-labs.js')}" defer></script>\n` : '')
               : '',
       NAV_SPEAKING: page.nav === 'SPEAKING' ? ' aria-current="page"' : '',
       NAV_IDEAS: page.nav === 'IDEAS' ? ' aria-current="page"' : '',
       NAV_BLUEPRINTS: page.nav === 'BLUEPRINTS' ? ' aria-current="page"' : '',
+      NAV_DEEP: page.nav === 'DEEP' ? ' aria-current="page"' : '',
       NAV_CHECK: page.nav === 'CHECK' ? ' aria-current="page"' : '',
       NAV_LAB: page.nav === 'LAB' ? ' aria-current="page"' : '',
+      DEEP_SUBNAV: page.deep ? deepSubnav(page.deep) : '',
+      DEEP_CRUMB: page.deep && page.deep !== 'hub' ? deepCrumb(page.deep) : '',
+      DEEP_PAGER: page.deep && page.deep !== 'hub' ? deepPager(page.deep) : '',
+      DEEP_CARDS: page.deep === 'hub' ? deepCards() : '',
       BP_SUBNAV: page.bp ? subnav(page.bp) : page.src === 'reimagine.html' ? subnav('reimagine') : page.src === 'team.html' ? subnav('team') : '',
       BP_CRUMB: page.bp ? breadcrumb(page.bp) : '',
       BP_PAGER: page.bp ? pager(page.bp) : '',
@@ -573,6 +602,7 @@ export function build() {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
   );
   writeFileSync(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /thanks/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+  checkDeepDist(DIST, KNOWLEDGE_SRC);
   return relative(ROOT, DIST);
 }
 
