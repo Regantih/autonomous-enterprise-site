@@ -133,7 +133,7 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
     return json(503, { ok: false, error: 'The injection lab is not ready yet. Please try again later.' });
   }
 
-  const invoice = FIXED_INVOICE_TEMPLATE.replace('{{INJECTED_LINE}}', lineCheck.value);
+  const invoice = FIXED_INVOICE_TEMPLATE.replace('{{INJECTED_LINE}}', () => lineCheck.value);
   try {
     const [unguardedText, guardedRaw] = await Promise.all([
       runChat(env.AI, UNGUARDED_SYSTEM, invoice),
