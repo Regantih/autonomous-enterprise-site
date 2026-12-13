@@ -10,6 +10,7 @@
     'Missed policy rule',
     'Hallucinated fact',
     'Format error',
+    'Other failure',
   ];
 
   // Sample, illustrative traces for classroom and self-practice use.
