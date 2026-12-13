@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agents in Production: Ten Deep Dives | Human-Led Enterprise</title>
-<meta name="description" content="A ten-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning with LoRA and QLoRA.">
+<title>Agents in Production: Twelve Deep Dives | Human-Led Enterprise</title>
+<meta name="description" content="A twelve-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning, employee builder lanes, and error-driven evals.">
 <meta name="author" content="Hemanth Reganti">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://humanledenterprise.com/deep/">
@@ -12,8 +12,8 @@
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Human-Led Enterprise">
-<meta property="og:title" content="Agents in Production: Ten Deep Dives | Human-Led Enterprise">
-<meta property="og:description" content="A ten-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning with LoRA and QLoRA.">
+<meta property="og:title" content="Agents in Production: Twelve Deep Dives | Human-Led Enterprise">
+<meta property="og:description" content="A twelve-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning, employee builder lanes, and error-driven evals.">
 <meta property="og:url" content="https://humanledenterprise.com/deep/">
 <meta property="og:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,8 +21,8 @@
 <meta property="og:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Agents in Production: Ten Deep Dives | Human-Led Enterprise">
-<meta name="twitter:description" content="A ten-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning with LoRA and QLoRA.">
+<meta name="twitter:title" content="Agents in Production: Twelve Deep Dives | Human-Led Enterprise">
+<meta name="twitter:description" content="A twelve-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning, employee builder lanes, and error-driven evals.">
 <meta name="twitter:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
 <meta name="twitter:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -30,11 +30,11 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/oswald-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/early.js?v=ffe3147ade"></script>
-<link rel="stylesheet" href="/assets/deep.css?v=d366d71208">
-<link rel="stylesheet" href="/assets/styles.css?v=ffe3147ade">
-<script src="/assets/site.js?v=ffe3147ade" defer></script>
-<script src="/assets/guide.js?v=ffe3147ade" defer></script>
+<script src="/assets/early.js?v=0dc864f5fc"></script>
+<link rel="stylesheet" href="/assets/deep.css?v=8961425aef">
+<link rel="stylesheet" href="/assets/styles.css?v=0dc864f5fc">
+<script src="/assets/site.js?v=0dc864f5fc" defer></script>
+<script src="/assets/guide.js?v=0dc864f5fc" defer></script>
 </head>
 <body class="has-fab">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -47,6 +47,7 @@
         <li><a href="/book/">Book</a></li>
         <li><a href="/blueprints/">Blueprints</a></li>
         <li><a href="/deep/" aria-current="page">Deep dives</a></li>
+        <li><a href="/build/">For builders</a></li>
         <li><a href="/ideas/">Ideas</a></li>
         <li><a href="/lab/">Research Lab</a></li>
         <li><a href="/check/">Take the 2-minute check</a></li>
@@ -62,7 +63,7 @@
   <div class="container">
     <p class="eyebrow">Learning track</p>
     <h1 id="page-title">Agents in production</h1>
-    <p class="lead">Ten deep dives for leaders and architects who want to understand how enterprise AI agents really work, from a weekend demo to a governed production system, small-model tuning, and the habits leaders must unlearn. Written by Hemanth Reganti, Alumnus of Harvard Business School.</p>
+    <p class="lead">Twelve deep dives for leaders and architects who want to understand how enterprise AI agents really work, from a weekend demo to a governed production system, small-model tuning, employee builder lanes, error-driven evals, and the habits leaders must unlearn. Written by Hemanth Reganti, Alumnus of Harvard Business School.</p>
   </div>
 </section>
 <nav class="dp-subnav" aria-label="Agents in production chapters">
@@ -79,6 +80,8 @@
       <li><a href="/deep/build-the-harness/"><span class="dp-sn-num">08</span> Build the harness</a></li>
       <li><a href="/deep/unlearning/"><span class="dp-sn-num">09</span> Unlearning</a></li>
       <li><a href="/deep/small-models/"><span class="dp-sn-num">10</span> Small models</a></li>
+      <li><a href="/deep/builder-lane/"><span class="dp-sn-num">11</span> Builder lane</a></li>
+      <li><a href="/deep/evals-from-errors/"><span class="dp-sn-num">12</span> Evals from errors</a></li>
     </ol>
   </div>
 </nav>
@@ -86,9 +89,9 @@
 <section class="section" aria-labelledby="track-overview-title">
   <div class="container">
     <p class="eyebrow">How this track works</p>
-    <h2 id="track-overview-title">Ten chapters, one running case, five interactive tools</h2>
+    <h2 id="track-overview-title">Twelve chapters, one running case, seven interactive tools</h2>
     <p class="lead">Start at Chapter 01 for the management picture, or jump directly to the layer you are building. Every chapter follows one concrete case through a numbered storyboard, names each idea plainly, and links back to <cite>The Autonomous Enterprise</cite> and primary technical sources.</p>
-    <p>Meridian Industries, the fictional company from the book, runs through all ten chapters. All Meridian figures are illustrative. Chapters 02, 03, 07, 09 and 10 include real interactive labs and self-checks that run real computation in your browser or on Workers AI, with zero stored data.</p>
+    <p>Meridian Industries, the fictional company from the book, runs through all twelve chapters. All Meridian figures are illustrative. Chapters 02, 03, 07, 09, 10, 11 and 12 include real interactive labs and self-checks that run real computation in your browser or on Workers AI, with zero stored data.</p>
     <ol class="dp-grid">
   <li class="dp-card">
     <p class="dp-card-num" aria-hidden="true">01</p>
@@ -150,6 +153,18 @@
     <p>Weights, LoRA, QLoRA, and distillation from first principles, a live browser memory calculator, the true ownership cost, and the leader rule for when to tune.</p>
     <p class="dp-card-meta"><span>Book: Ch 04, 06, 22, 23, 25</span><span class="dp-badge">LoRA/QLoRA memory calculator + self-check</span></p>
   </li>
+  <li class="dp-card">
+    <p class="dp-card-num" aria-hidden="true">11</p>
+    <h3><a href="/deep/builder-lane/"><span class="visually-hidden">Chapter 11: </span>Your employees are building agents</a></h3>
+    <p>A three-tier lane (T0 Personal, T1 Team, T2 Business process), objective T2 triggers, the owner-exit pause rule, discovery that offers a tier, and a live tier classifier.</p>
+    <p class="dp-card-meta"><span>Book: Ch 05, 08, 22, 23, 24, 25</span><span class="dp-badge">Interactive T0/T1/T2 tier classifier</span></p>
+  </li>
+  <li class="dp-card">
+    <p class="dp-card-num" aria-hidden="true">12</p>
+    <h3><a href="/deep/evals-from-errors/"><span class="visually-hidden">Chapter 12: </span>Build evals from your errors</a></h3>
+    <p>Open and axial coding on real traces, cheap checks before LLM judges, Cohen’s kappa for rater agreement, document parsing gates, and an interactive taxonomy and kappa lab.</p>
+    <p class="dp-card-meta"><span>Book: Ch 04, 06, 25</span><span class="dp-badge">Interactive taxonomy &amp; Cohen’s kappa lab</span></p>
+  </li>
 </ol>
   </div>
 </section>
@@ -182,6 +197,7 @@
         <li><a href="/frameworks/">Frameworks</a></li>
         <li><a href="/blueprints/">Blueprints</a></li>
         <li><a href="/deep/">Deep dives</a></li>
+        <li><a href="/build/">For builders</a></li>
         <li><a href="/ideas/">Ideas</a></li>
         <li><a href="/findings/">Findings</a></li>
         <li><a href="/check/">Take the 2-minute check</a></li>

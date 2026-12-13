@@ -112,6 +112,28 @@ export const DEEP_CHAPTERS = [
     hasLab: true,
     labLabel: 'LoRA/QLoRA memory calculator + self-check',
   },
+  {
+    num: '11',
+    slug: 'builder-lane',
+    path: '/deep/builder-lane/',
+    short: 'Builder lane',
+    title: 'Your employees are building agents',
+    summary: 'A three-tier lane (T0 Personal, T1 Team, T2 Business process), objective T2 triggers, the owner-exit pause rule, discovery that offers a tier, and a live tier classifier.',
+    bookBase: 'Ch 05, 08, 22, 23, 24, 25',
+    hasLab: true,
+    labLabel: 'Interactive T0/T1/T2 tier classifier',
+  },
+  {
+    num: '12',
+    slug: 'evals-from-errors',
+    path: '/deep/evals-from-errors/',
+    short: 'Evals from errors',
+    title: 'Build evals from your errors',
+    summary: 'Open and axial coding on real traces, cheap checks before LLM judges, Cohen’s kappa for rater agreement, document parsing gates, and an interactive taxonomy and kappa lab.',
+    bookBase: 'Ch 04, 06, 25',
+    hasLab: true,
+    labLabel: 'Interactive taxonomy & Cohen’s kappa lab',
+  },
 ];
 
 export const FINDING_DEEP_MAP = {
@@ -159,7 +181,7 @@ export function deepPager(slug) {
   const next = idx < DEEP_CHAPTERS.length - 1 ? DEEP_CHAPTERS[idx + 1] : null;
   const prevHtml = prev
     ? `<a class="dp-pager-link" href="${prev.path}"><span class="dp-pager-dir">Previous chapter</span><strong>${prev.num}. ${esc(prev.short)}</strong></a>`
-    : `<a class="dp-pager-link" href="/deep/"><span class="dp-pager-dir">Track overview</span><strong>All 10 chapters</strong></a>`;
+    : `<a class="dp-pager-link" href="/deep/"><span class="dp-pager-dir">Track overview</span><strong>All 12 chapters</strong></a>`;
   const nextHtml = next
     ? `<a class="dp-pager-link dp-pager-next" href="${next.path}"><span class="dp-pager-dir">Next chapter</span><strong>${next.num}. ${esc(next.short)}</strong></a>`
     : `<a class="dp-pager-link dp-pager-next" href="/check/"><span class="dp-pager-dir">Apply what you learned</span><strong>Take the 2-minute check</strong></a>`;

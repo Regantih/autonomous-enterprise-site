@@ -1,0 +1,70 @@
+<section class="page-head" aria-labelledby="page-title">
+  <div class="container">
+    {{BUILD_CRUMB}}
+    <p class="eyebrow">Guide 04 of 04 &middot; Build your own agent</p>
+    <h1 id="page-title">When it becomes a work tool</h1>
+    <p class="lead">The moment a teammate asks to use your helper—or you want it to write into a company system—you cross from personal craft into shared company risk. Know the three tiers before you cross the line. By Hemanth Reganti, Alumnus of Harvard Business School.</p>
+  </div>
+</section>
+{{BUILD_SUBNAV}}
+
+<section class="section">
+  <div class="container narrow dp-article">
+
+    <h2>1. The three tiers from your seat</h2>
+    <p>Most companies do not want to kill helpful agents; they want to match controls to risk. Here is how the three tiers from <a href="/deep/builder-lane/">Chapter 11</a> look from your desk:</p>
+    <ul>
+      <li><strong>T0 Personal:</strong> Read-only, your own non-restricted data, no shared outputs. Keep it inside approved company tools and log your runs.</li>
+      <li><strong>T1 Team:</strong> One team uses it, or it drafts outputs for teammates. Register it, put your name on it as the owner, and keep it out of systems of record so a person still reviews every draft.</li>
+      <li><strong>T2 Business process:</strong> It writes to a system of record, serves more than one team, or touches restricted data (PII, ledger, health, or regulated files). Hand it to platform engineering for the full harness, evals, limits, and kill switch.</li>
+    </ul>
+    <p><strong>Remember the exit rule:</strong> If you leave the company or change roles, your T1 or T2 agent pauses automatically unless a teammate adopts it within your company&rsquo;s set adoption window. Write down how it works now so a teammate can adopt it cleanly later.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 220" role="img" aria-label="Three-step tier progression storyboard for builders: T0 Personal read-only on own data, T1 Team registered with named owner and drafts only, and T2 Business process in the full enterprise harness">
+        <title>Storyboard: Moving your agent from desk helper to work tool</title>
+        <desc>Step 1: T0 Personal stays read-only on your own data with no shared outputs. Step 2: T1 Team registers a named owner and drafts for one team only. Step 3: T2 Business process moves into the full harness whenever it writes to a system of record, serves more than one team, or touches restricted data.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="220" rx="6"/>
+
+        <rect class="dp-svg-box" x="20" y="24" width="224" height="172" rx="5"/>
+        <circle class="dp-svg-badge" cx="44" cy="48" r="13"/><text class="dp-svg-badge-text" x="44" y="53">1</text>
+        <text class="dp-svg-title" x="66" y="53">T0 Personal</text>
+        <text class="dp-svg-text" x="34" y="82">Read-only on your</text>
+        <text class="dp-svg-text" x="34" y="100">own data. No shared</text>
+        <text class="dp-svg-text" x="34" y="118">outputs. Fast to build.</text>
+
+        <line class="dp-svg-arrow" x1="244" y1="110" x2="262" y2="110"/>
+        <polygon class="dp-svg-arrow-head" points="262,105 270,110 262,115"/>
+
+        <rect class="dp-svg-box-accent" x="270" y="24" width="224" height="172" rx="5"/>
+        <circle class="dp-svg-badge" cx="294" cy="48" r="13"/><text class="dp-svg-badge-text" x="294" y="53">2</text>
+        <text class="dp-svg-title" x="316" y="53">T1 Team</text>
+        <text class="dp-svg-text" x="284" y="82">Register it, name</text>
+        <text class="dp-svg-text" x="284" y="100">yourself as owner,</text>
+        <text class="dp-svg-text" x="284" y="118">draft only. No writes</text>
+        <text class="dp-svg-text" x="284" y="136">to core systems.</text>
+
+        <line class="dp-svg-arrow" x1="494" y1="110" x2="512" y2="110"/>
+        <polygon class="dp-svg-arrow-head" points="512,105 520,110 512,115"/>
+
+        <rect class="dp-svg-box-ink" x="520" y="24" width="220" height="172" rx="5"/>
+        <circle class="dp-svg-badge" cx="544" cy="48" r="13"/><text class="dp-svg-badge-text" x="544" y="53">3</text>
+        <text class="dp-svg-title-inv" x="566" y="53">T2 Process</text>
+        <text class="dp-svg-text-inv" x="534" y="82">Writes to ERP/CRM,</text>
+        <text class="dp-svg-text-inv" x="534" y="100">2+ teams, or restricted</text>
+        <text class="dp-svg-text-inv" x="534" y="118">data? Move into the</text>
+        <text class="dp-svg-text-inv" x="534" y="136">full company harness.</text>
+      </svg>
+      <figcaption>Check your tier before sharing your agent with teammates or connecting write tools.</figcaption>
+    </figure>
+
+    <h2>2. Classify your agent</h2>
+    <p>Run your agent through the exact same browser-only classifier used by leaders in <a href="/deep/builder-lane/">Chapter 11</a>. See which tier applies, which rule set it, and what controls you owe.</p>
+
+    <div class="dp-lab" data-tier-lab data-tier-mode="builder">
+      <noscript><p>Turn on JavaScript to run the browser-only T0/T1/T2 tier classifier.</p></noscript>
+    </div>
+
+  </div>
+</section>
+{{BUILD_PAGER}}
