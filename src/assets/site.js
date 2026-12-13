@@ -396,22 +396,105 @@
     box.className = 'nudge';
     box.setAttribute('aria-label', '2-minute readiness check');
     box.innerHTML =
-      '<a class="nudge-link" href="/check/">How ready is your company? <strong>Take the 2-minute check</strong></a>' +
+      '<a class="nudge-link" href="/check/" aria-label="Take the 2-minute check">' +
+        '<span class="nudge-dot" aria-hidden="true">2<small>min</small></span>' +
+        '<span class="nudge-words">How ready is your company? <strong>Take the 2-minute check</strong></span>' +
+      '</a>' +
       '<button type="button" class="nudge-close" aria-label="Dismiss">&times;</button>';
     document.body.appendChild(box);
     var closed = false;
     box.querySelector('.nudge-close').addEventListener('click', function () { closed = true; box.remove(); });
-    (window.requestAnimationFrame || setTimeout)(function () { box.classList.add('is-in'); });
+
+    // Find empty space. When scrolling stops, test a few spots near the screen edges.
+    // Use the full pill where it fits. Use a small circle where only a small gap is free.
+    // Hide when every spot covers content.
+    var CONTENT = /^(P|H[1-6]|LI|DT|DD|A|BUTTON|IMG|PICTURE|SVG|VIDEO|CANVAS|IFRAME|INPUT|TEXTAREA|SELECT|LABEL|TABLE|THEAD|TBODY|TR|TD|TH|FIGURE|FIGCAPTION|BLOCKQUOTE|PRE|CODE|SPAN|STRONG|EM|B|I|SMALL|SUMMARY|DETAILS|FORM|NAV|HEADER|FOOTER|ASIDE|DIALOG)$/;
+    function isContent(el) {
+      for (var n = el, d = 0; n && n !== document.body && d < 6; n = n.parentElement, d++) {
+        if (n === box) return false;
+        if (CONTENT.test(n.tagName)) return true;
+        var cs = window.getComputedStyle ? getComputedStyle(n) : null;
+        if (!cs) continue;
+        if (cs.position === 'fixed' || cs.position === 'sticky') return true;
+        // A card or panel: its own background or border, narrower than the screen.
+        var r = n.getBoundingClientRect();
+        var painted = (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') ||
+          parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== 'none' || cs.backgroundImage !== 'none';
+        if (painted && r.width < window.innerWidth * 0.85) return true;
+        for (var c = n.firstChild; c; c = c.nextSibling) {
+          if (c.nodeType === 3 && /\S/.test(c.nodeValue)) return true;
+        }
+      }
+      return false;
+    }
+    function freeRatio(x, y, w, h) {
+      var hits = 0, total = 0, cols = 5, rows = 3;
+      for (var i = 0; i < cols; i++) {
+        for (var j = 0; j < rows; j++) {
+          var px = x + (w * (i + 0.5)) / cols, py = y + (h * (j + 0.5)) / rows;
+          total++;
+          if (px < 0 || py < 0 || px > window.innerWidth || py > window.innerHeight) { hits++; continue; }
+          var el = document.elementFromPoint(px, py);
+          if (el && isContent(el)) hits++;
+        }
+      }
+      return 1 - hits / total;
+    }
+    function place() {
+      if (closed || typeof document.elementFromPoint !== 'function' || !box.getBoundingClientRect) return;
+      var W = window.innerWidth, H = window.innerHeight, m = W < 576 ? 12 : 20;
+      var headerEl = document.querySelector('.site-header');
+      var top = (headerEl && headerEl.getBoundingClientRect ? Math.max(0, headerEl.getBoundingClientRect().bottom) : 0) + m;
+      // Measure the pill once, in its pill shape.
+      box.classList.remove('is-circle');
+      var pw = Math.min(box.offsetWidth || 360, W - 2 * m), ph = box.offsetHeight || 48, cd = 64;
+      var spots = [
+        function (w, h) { return [m, H - h - m]; },               // bottom left
+        function (w, h) { return [W - w - m, H - h - 88]; },      // bottom right, above the guide button
+        function (w, h) { return [m, (H + top - h) / 2]; },       // middle left
+        function (w, h) { return [W - w - m, (H + top - h) / 2]; }, // middle right
+        function (w, h) { return [W - w - m, top]; },             // top right, under the header
+        function (w, h) { return [m, top]; }                      // top left, under the header
+      ];
+      var best = null;
+      for (var k = 0; k < spots.length && !best; k++) {
+        var p = spots[k](pw, ph);
+        if (freeRatio(p[0], p[1], pw, ph) >= 0.999) best = { x: p[0], y: p[1], circle: false };
+      }
+      for (var q = 0; q < spots.length && !best; q++) {
+        var c = spots[q](cd, cd);
+        if (freeRatio(c[0], c[1], cd, cd) >= 0.999) best = { x: c[0], y: c[1], circle: true };
+      }
+      if (!best) { box.classList.add('is-away'); return; }
+      box.classList.toggle('is-circle', best.circle);
+      box.style.left = Math.round(best.x) + 'px';
+      box.style.top = Math.round(best.y) + 'px';
+      box.style.right = 'auto';
+      box.style.bottom = 'auto';
+      box.classList.remove('is-away');
+    }
+    function settle() {
+      if (closed) return;
+      if (box.classList && box.classList.add) box.classList.add('is-away');
+      // Sample while hidden, so the nudge never measures itself.
+      try { place(); } catch (e) { if (box.classList && box.classList.remove) box.classList.remove('is-away'); }
+    }
+    (window.requestAnimationFrame || setTimeout)(function () {
+      if (box.classList && box.classList.add) box.classList.add('is-in');
+      try { settle(); } catch (e) { /* keep the default spot */ }
+    });
 
     // Never cover what the reader is looking at: step aside while they scroll,
-    // come back a moment after they stop.
+    // then find a free spot a moment after they stop.
     var idle = null;
-    window.addEventListener('scroll', function () {
+    function onMove() {
       if (closed || !box.classList) return;
       if (box.classList.add) box.classList.add('is-away');
       if (idle) clearTimeout(idle);
-      idle = setTimeout(function () { if (box.classList.remove) box.classList.remove('is-away'); }, 1200);
-    }, { passive: true });
+      idle = setTimeout(settle, 900);
+    }
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove, { passive: true });
   }
 
   function onScroll() {
