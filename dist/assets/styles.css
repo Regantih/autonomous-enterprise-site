@@ -1413,7 +1413,21 @@ html { scroll-padding-top: calc(var(--header-h) + 0.75rem); }
   .nudge { transform: none; transition: none; }
   .nudge.is-in.is-away { transform: none; }
 }
+
+/* Smart nudge: a circle when only a small gap is free. */
+.nudge-dot { display: none; }
+.nudge.is-circle { width: 4rem; height: 4rem; padding: 0; justify-content: center; border-radius: 50%; border: 2px solid var(--orange); white-space: normal; }
+.nudge.is-circle .nudge-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nudge.is-circle .nudge-dot { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 4rem; height: 4rem; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1; color: var(--orange); }
+.nudge.is-circle .nudge-dot small { font-family: var(--font-body); font-size: 0.65rem; font-weight: 600; color: var(--paper); letter-spacing: 0.04em; text-transform: uppercase; margin-top: 0.15rem; }
+.nudge.is-circle .nudge-close { position: absolute; top: -0.5rem; right: -0.5rem; min-width: 1.5rem; min-height: 1.5rem; padding: 0; font-size: 1rem; background: var(--ink); border: 1px solid var(--line-on-ink); border-radius: 50%; }
+.nudge.is-circle .nudge-link { display: block; border-radius: 50%; }
+.nudge { transition: opacity 0.25s ease, transform 0.25s ease, width 0.25s ease, height 0.25s ease, border-radius 0.25s ease; }
+.nudge.is-in.is-away { transform: translateY(0) scale(0.85); }
+@media (prefers-reduced-motion: reduce) {
+  .nudge, .nudge.is-in.is-away { transition: none; transform: none; }
+}
 @media (max-width: 36rem) {
-  .nudge { left: 0.75rem; right: 0.75rem; bottom: 0.75rem; max-width: none; font-size: 0.85rem; white-space: normal; }
+  .nudge { left: 0.75rem; right: auto; max-width: calc(100vw - 1.5rem); bottom: 0.75rem; font-size: 0.85rem; white-space: normal; }
 }
 
