@@ -28,10 +28,14 @@
     var privateItems = [];
     var untrustedItems = [];
     var sendItems = [];
+    var allThreeItems = [];
     for (var j = 0; j < active.length; j++) {
       if (active[j].privateData) privateItems.push(active[j].name);
       if (active[j].untrustedInput) untrustedItems.push(active[j].name);
       if (active[j].canSendOut) sendItems.push(active[j].name);
+      if (active[j].privateData && active[j].untrustedInput && active[j].canSendOut) {
+        allThreeItems.push(active[j].name);
+      }
     }
 
     var hasPrivate = privateItems.length > 0;
@@ -57,24 +61,43 @@
 
     var suggestions = [];
     if (isLethal) {
+      if (allThreeItems.length > 0) {
+        suggestions.push({
+          leg: 'revoke-permission',
+          title: 'Revoke a permission on single tools carrying all three legs',
+          detail:
+            allThreeItems.join(', ') +
+            ' carries private data, untrusted input, and send-out at once. Moving it to another session will not remove the risk — downgrade its permissions (for example, read-only or draft-only) or replace it with separate narrow tools.',
+        });
+      }
       suggestions.push({
         leg: 'canSendOut',
         title: 'Cut the send-out leg (easiest first step)',
         detail:
           'Remove ' + sendItems.join(', ') + ' from this session. Let the agent write a local draft only, and send it yourself after reading it.',
       });
-      suggestions.push({
-        leg: 'untrustedInput',
-        title: 'Cut untrusted input from this session',
-        detail:
-          'Move ' + untrustedItems.join(', ') + ' into a separate, empty session with no access to your private files.',
+      var splitUntrusted = untrustedItems.filter(function (name) {
+        return allThreeItems.indexOf(name) === -1;
       });
-      suggestions.push({
-        leg: 'privateData',
-        title: 'Cut private data from this session',
-        detail:
-          'Remove ' + privateItems.join(', ') + ' when the agent reads external pages, emails, or attachments.',
+      if (splitUntrusted.length > 0) {
+        suggestions.push({
+          leg: 'untrustedInput',
+          title: 'Cut untrusted input from this session',
+          detail:
+            'Move ' + splitUntrusted.join(', ') + ' into a separate, empty session with no access to your private files.',
+        });
+      }
+      var splitPrivate = privateItems.filter(function (name) {
+        return allThreeItems.indexOf(name) === -1;
       });
+      if (splitPrivate.length > 0) {
+        suggestions.push({
+          leg: 'privateData',
+          title: 'Cut private data from this session',
+          detail:
+            'Remove ' + splitPrivate.join(', ') + ' when the agent reads external pages, emails, or attachments.',
+        });
+      }
     } else if (legsPresent === 2) {
       var missing = !hasSend
         ? 'a way to send data out'

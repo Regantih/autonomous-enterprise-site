@@ -495,10 +495,12 @@ test('build-trifecta: flags all three legs together and clears when any leg is c
   assert.equal(noUntrusted.isLethal, false);
   assert.equal(noUntrusted.legsPresent, 2);
 
-  // Single tool with all 3 legs => lethal
+  // Single tool with all 3 legs => lethal and recommends revoking a permission rather than only splitting sessions
   const allInOne = tri.evaluate([{ name: 'Full email agent', privateData: true, untrustedInput: true, canSendOut: true }]);
   assert.equal(allInOne.isLethal, true);
   assert.equal(allInOne.combinations.length, 1);
+  assert.equal(allInOne.suggestions[0].leg, 'revoke-permission');
+  assert.ok(!allInOne.suggestions.some((s) => s.leg === 'untrustedInput'));
 });
 
 // --- 10. Browser-only lab modules make zero network or storage calls and carry the exact privacy line ---
