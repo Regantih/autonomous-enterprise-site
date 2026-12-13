@@ -452,6 +452,15 @@ test('deep-evals: matches hand-worked Cohen kappa cases and computes ranked taxo
   assert.equal(single.mode, 'single');
   assert.equal(single.agreement, null);
   assert.equal(single.taxonomy.total, 12);
+
+  // Imported traces start unlabeled so unreviewed rows do not inflate pass counts or agreement
+  const parsed = evals.parseTraces('Run 1\nRun 2\n');
+  assert.equal(parsed.length, 2);
+  assert.equal(parsed[0].raterA, '');
+  assert.equal(parsed[0].raterB, '');
+  const parsedStats = evals.analyze(parsed, 'dual');
+  assert.equal(parsedStats.taxonomy.total, 0);
+  assert.equal(parsedStats.agreement.n, 0);
 });
 
 // --- 9. Pure JS Lethal Trifecta Checker (src/assets/build-trifecta.js) ---

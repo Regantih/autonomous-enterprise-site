@@ -41,8 +41,8 @@
       out.push({
         id: out.length + 1,
         text: trimmed,
-        raterA: 'Pass',
-        raterB: 'Pass',
+        raterA: '',
+        raterB: '',
       });
     }
     return out;

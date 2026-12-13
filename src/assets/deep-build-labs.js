@@ -172,7 +172,8 @@
     var out = document.getElementById(prefix + 'out');
 
     function labelOptions(selected) {
-      return api.DEFAULT_LABELS.map(function (lab) {
+      var blank = '<option value=""' + (!selected ? ' selected' : '') + '>— Unlabeled —</option>';
+      return blank + api.DEFAULT_LABELS.map(function (lab) {
         return '<option value="' + esc(lab) + '"' + (lab === selected ? ' selected' : '') + '>' + esc(lab) + '</option>';
       }).join('');
     }
