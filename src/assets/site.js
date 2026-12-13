@@ -396,13 +396,22 @@
     box.className = 'nudge';
     box.setAttribute('aria-label', '2-minute readiness check');
     box.innerHTML =
-      '<button type="button" class="nudge-close" aria-label="Dismiss">&times;</button>' +
-      '<p class="eyebrow">2-minute check</p>' +
-      '<p class="nudge-text">How ready is your company for AI agents? Find your L0 to L5 level and biggest gap.</p>' +
-      '<a class="btn btn-primary" href="/check/">Take the 2-minute check</a>';
+      '<a class="nudge-link" href="/check/">How ready is your company? <strong>Take the 2-minute check</strong></a>' +
+      '<button type="button" class="nudge-close" aria-label="Dismiss">&times;</button>';
     document.body.appendChild(box);
-    box.querySelector('.nudge-close').addEventListener('click', function () { box.remove(); });
+    var closed = false;
+    box.querySelector('.nudge-close').addEventListener('click', function () { closed = true; box.remove(); });
     (window.requestAnimationFrame || setTimeout)(function () { box.classList.add('is-in'); });
+
+    // Never cover what the reader is looking at: step aside while they scroll,
+    // come back a moment after they stop.
+    var idle = null;
+    window.addEventListener('scroll', function () {
+      if (closed || !box.classList) return;
+      if (box.classList.add) box.classList.add('is-away');
+      if (idle) clearTimeout(idle);
+      idle = setTimeout(function () { if (box.classList.remove) box.classList.remove('is-away'); }, 1200);
+    }, { passive: true });
   }
 
   function onScroll() {
