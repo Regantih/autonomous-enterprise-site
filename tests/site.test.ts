@@ -166,10 +166,10 @@ describe('built site', () => {
     for (const p of pages) {
       const h = html(p);
       const nav = h.match(/<nav class="site-nav"[\s\S]*?<\/nav>/)![0];
-      expect(labelsOf(nav), p.out).toEqual([['/book/', 'Book'], ['/blueprints/', 'Blueprints'], ['/deep/', 'Deep dives'], ['/ideas/', 'Ideas'], ['/lab/', 'Research Lab'], ['/check/', 'Take the 2-minute check'], ['/speaking/', 'Speaking &amp; Advisory'], ['/about/', 'About']]);
+      expect(labelsOf(nav), p.out).toEqual([['/book/', 'Book'], ['/blueprints/', 'Blueprints'], ['/deep/', 'Deep dives'], ['/build/', 'For builders'], ['/ideas/', 'Ideas'], ['/lab/', 'Research Lab'], ['/check/', 'Take the 2-minute check'], ['/speaking/', 'Speaking &amp; Advisory'], ['/about/', 'About']]);
       expect(nav, p.out).not.toMatch(/Frameworks|Contact|\/advisory\//);
-      const footer = labelsOf(h.match(/<footer[\s\S]*?<\/footer>/)![0]).slice(0, 11).map((l) => l[1]);
-      expect(footer, p.out).toEqual(['Book', 'Frameworks', 'Blueprints', 'Deep dives', 'Ideas', 'Findings', 'Take the 2-minute check', 'Research Lab', 'Speaking &amp; Advisory', 'About', 'Contact']);
+      const footer = labelsOf(h.match(/<footer[\s\S]*?<\/footer>/)![0]).slice(0, 12).map((l) => l[1]);
+      expect(footer, p.out).toEqual(['Book', 'Frameworks', 'Blueprints', 'Deep dives', 'For builders', 'Ideas', 'Findings', 'Take the 2-minute check', 'Research Lab', 'Speaking &amp; Advisory', 'About', 'Contact']);
       expect(h, p.out).not.toContain('href="/advisory/"');
     }
   });
@@ -249,11 +249,11 @@ describe('site fitness functions', () => {
     expect(block).not.toMatch(/\b(SAP|Salesforce|OpenAI|Anthropic|Microsoft|NVIDIA|Oracle|Workday|ServiceNow)\b/);
   });
 
-  it('keeps the header nav to eight items or fewer', () => {
+  it('keeps the header nav to nine items or fewer', () => {
     for (const f of builtHtml()) {
       const header = readFileSync(f, 'utf8').match(/<nav class="site-nav"[\s\S]*?<\/nav>/);
       if (!header) continue;
-      expect((header[0].match(/<li>/g) ?? []).length, f).toBeLessThanOrEqual(8);
+      expect((header[0].match(/<li>/g) ?? []).length, f).toBeLessThanOrEqual(9);
     }
   });
 
@@ -269,6 +269,81 @@ describe('site fitness functions', () => {
 
   it('gives every built page exactly one h1', () => {
     for (const f of builtHtml()) expect((readFileSync(f, 'utf8').match(/<h1[\s>]/g) ?? []).length, f).toBe(1);
+  });
+});
+
+describe('deep chapters 11-12 and /build/ individual lane', () => {
+  const NEW_PATHS = [
+    '/deep/builder-lane/',
+    '/deep/evals-from-errors/',
+    '/build/',
+    '/build/first-agent/',
+    '/build/stay-safe/',
+    '/build/check-it/',
+    '/build/take-it-to-work/',
+  ];
+
+  it('builds all 7 new pages and lists every new URL in sitemap.xml', () => {
+    const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf8');
+    for (const p of NEW_PATHS) {
+      const out = `${p.replace(/^\//, '')}index.html`;
+      expect(existsSync(join(DIST, out)), out).toBe(true);
+      expect(sitemap, p).toContain(`<loc>${SITE_URL}${p}</loc>`);
+    }
+  });
+
+  it('links deep chapters 11 and 12 from /deep/ and home, and links /build/ from home without adding a new home section', () => {
+    const deepHub = html(byOut('deep/index.html'));
+    expect(deepHub).toContain('href="/deep/builder-lane/"');
+    expect(deepHub).toContain('href="/deep/evals-from-errors/"');
+
+    const home = html(byOut('index.html'));
+    expect(home).toContain('href="/deep/builder-lane/"');
+    expect(home).toContain('href="/deep/evals-from-errors/"');
+    expect(home).toContain('href="/build/"');
+    expect(home.match(/<section\b/g)?.length).toBe(8);
+  });
+
+  it('connects /build/ index to all 4 builder guides and back to /deep/', () => {
+    const hub = html(byOut('build/index.html'));
+    for (const p of ['/build/first-agent/', '/build/stay-safe/', '/build/check-it/', '/build/take-it-to-work/', '/deep/']) {
+      expect(hub, p).toContain(`href="${p}"`);
+    }
+  });
+
+  it('reuses deep-evals.js on /build/check-it/ and deep-tier.js on /build/take-it-to-work/ without copying logic', () => {
+    const checkIt = html(byOut('build/check-it/index.html'));
+    expect(checkIt).toContain('/assets/deep-evals.js');
+    expect(checkIt).toContain('data-evals-mode="single"');
+
+    const takeIt = html(byOut('build/take-it-to-work/index.html'));
+    expect(takeIt).toContain('/assets/deep-tier.js');
+    expect(takeIt).toContain('data-tier-mode="builder"');
+  });
+
+  it('cites verified primary sources and keeps Amazon links out of new page mains', () => {
+    const evalsPage = html(byOut('deep/evals-from-errors/index.html'));
+    expect(evalsPage).toContain('https://hamel.dev/blog/posts/evals/');
+    expect(evalsPage).toContain('https://hamel.dev/blog/posts/field-guide/');
+    expect(evalsPage).toContain('Cohen');
+    expect(evalsPage).toContain('1960');
+
+    const staySafe = html(byOut('build/stay-safe/index.html'));
+    expect(staySafe).toContain('https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/');
+
+    for (const p of NEW_PATHS) {
+      const out = `${p.replace(/^\//, '')}index.html`;
+      const main = readFileSync(join(DIST, out), 'utf8').match(/<main[\s\S]*?<\/main>/)![0];
+      expect(main, p).not.toMatch(/amazon\.com/i);
+    }
+  });
+
+  it('ships none of the forbidden names anywhere in dist/', () => {
+    const banned = /\b(?:Vizuara|Maven|Gen\s+Academy|SAP|MIT|Sloan|Apress|GoingVC|Hark)\b/i;
+    for (const f of walk(DIST).filter((x) => /\.(?:html|js|css|xml)$/i.test(x))) {
+      const text = readFileSync(f, 'utf8');
+      expect(text.match(banned)?.[0], f).toBeUndefined();
+    }
   });
 });
 

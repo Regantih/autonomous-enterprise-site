@@ -61,6 +61,34 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://humanledenterprise.com/deep/builder-lane/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humanledenterprise.com/deep/evals-from-errors/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humanledenterprise.com/build/</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://humanledenterprise.com/build/first-agent/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humanledenterprise.com/build/stay-safe/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humanledenterprise.com/build/check-it/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://humanledenterprise.com/build/take-it-to-work/</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://humanledenterprise.com/reimagine/</loc>
     <priority>0.9</priority>
   </url>

@@ -67,6 +67,9 @@ export const SOURCE_NUMBER_ALLOWLIST = {
   '1503.02531': ['1503.02531', '2015'],
   '2408.00118': ['2408.00118', '2024', '2', '9'],
   'reported course example': ['16', '20.8', '0.9', '1.4', '40', '14048'],
+  'cohen': ['1960', '20', '1'],
+  'hamel.dev': ['100'],
+  'simonwillison.net': ['2025'],
 };
 
 // Small structural/ordinal/example integers and ratios that are not empirical claims
@@ -272,6 +275,47 @@ export function checkDeepDist(
 
   if (allErrors.length > 0) {
     throw new Error(`Deep content check failed:\n- ${allErrors.join('\n- ')}`);
+  }
+  return report;
+}
+
+export function checkBuildDist(
+  distDir = path.join(ROOT, 'dist'),
+  knowledgePath = path.join(ROOT, 'content', 'agent-knowledge.md'),
+) {
+  const knowledgeNumbers = extractKnowledgeNumbers(fs.readFileSync(knowledgePath, 'utf8'));
+  const buildDir = path.join(distDir, 'build');
+  if (!fs.existsSync(buildDir)) {
+    throw new Error(`Missing ${buildDir}`);
+  }
+  const allErrors = [];
+  const report = [];
+
+  const hubFile = path.join(buildDir, 'index.html');
+  if (fs.existsSync(hubFile)) {
+    const html = fs.readFileSync(hubFile, 'utf8');
+    const res = validateDeepHtml(html, { slug: '/build/', knowledgeNumbers, isChapter: false });
+    report.push({ slug: '/build/', ok: res.ok });
+    if (!res.ok) allErrors.push(...res.errors);
+  }
+
+  for (const entry of fs.readdirSync(buildDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const file = path.join(buildDir, entry.name, 'index.html');
+    if (!fs.existsSync(file)) continue;
+    const html = fs.readFileSync(file, 'utf8');
+    const slug = `/build/${entry.name}/`;
+    const res = validateDeepHtml(html, { slug, knowledgeNumbers, isChapter: false });
+    if (!/<svg\b/i.test(html)) {
+      res.ok = false;
+      res.errors.push(`${slug}: missing inline SVG storyboard`);
+    }
+    report.push({ slug, ok: res.ok });
+    if (!res.ok) allErrors.push(...res.errors);
+  }
+
+  if (allErrors.length > 0) {
+    throw new Error(`Build-lane content check failed:\n- ${allErrors.join('\n- ')}`);
   }
   return report;
 }

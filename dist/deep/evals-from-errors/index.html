@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. Build evals from your errors | Agents in Production | Human-Led Enterprise</title>
+<meta name="description" content="Open and axial coding on real traces, cheap checks before LLM judges, Cohen’s kappa for rater agreement, document parsing gates, and an interactive taxonomy and kappa lab.">
+<meta name="author" content="Hemanth Reganti">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://humanledenterprise.com/deep/evals-from-errors/">
+<meta name="theme-color" content="#141414">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Human-Led Enterprise">
+<meta property="og:title" content="12. Build evals from your errors | Agents in Production | Human-Led Enterprise">
+<meta property="og:description" content="Open and axial coding on real traces, cheap checks before LLM judges, Cohen’s kappa for rater agreement, document parsing gates, and an interactive taxonomy and kappa lab.">
+<meta property="og:url" content="https://humanledenterprise.com/deep/evals-from-errors/">
+<meta property="og:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="12. Build evals from your errors | Agents in Production | Human-Led Enterprise">
+<meta name="twitter:description" content="Open and axial coding on real traces, cheap checks before LLM judges, Cohen’s kappa for rater agreement, document parsing gates, and an interactive taxonomy and kappa lab.">
+<meta name="twitter:image" content="https://humanledenterprise.com/assets/images/og-image.jpg">
+<meta name="twitter:image:alt" content="The Autonomous Enterprise by Hemanth Reganti: book cover on a dark background">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/oswald-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/early.js?v=ad6d792adb"></script>
+<link rel="stylesheet" href="/assets/deep.css?v=8961425aef">
+<script src="/assets/deep-evals.js?v=d01973a65f" defer></script>
+<script src="/assets/deep-build-labs.js?v=13df5aa663" defer></script>
+<link rel="stylesheet" href="/assets/styles.css?v=ad6d792adb">
+<script src="/assets/site.js?v=ad6d792adb" defer></script>
+<script src="/assets/guide.js?v=ad6d792adb" defer></script>
+</head>
+<body class="has-fab">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="The Autonomous Enterprise: human-led, agent-operated, home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="3" fill="#F2622E"/><path fill="#141414" d="M5 23h3v4H5zM9.5 20h3v7h-3zM14 17h3v10h-3zM18.5 13h3v14h-3zM23 9h3v18h-3z"/></svg><span class="brand-text"><span class="brand-name">The Autonomous Enterprise</span> <span class="brand-sub">Human-led, agent-operated</span></span></a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="nav-toggle-bars" aria-hidden="true"></span><span class="nav-toggle-label">Menu</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="/book/">Book</a></li>
+        <li><a href="/blueprints/">Blueprints</a></li>
+        <li><a href="/deep/" aria-current="page">Deep dives</a></li>
+        <li><a href="/build/">For builders</a></li>
+        <li><a href="/ideas/">Ideas</a></li>
+        <li><a href="/lab/">Research Lab</a></li>
+        <li><a href="/check/">Take the 2-minute check</a></li>
+        <li><a href="/speaking/">Speaking &amp; Advisory</a></li>
+        <li><a href="/about/">About</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-primary header-cta" href="/talk/" data-guide-open>Talk to the book</a>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section class="page-head" aria-labelledby="page-title">
+  <div class="container">
+    <nav class="dp-crumb" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/">Home</a></li>
+    <li><a href="/deep/">Deep dives</a></li>
+    <li aria-current="page">Chapter 12: Evals from errors</li>
+  </ol>
+</nav>
+    <p class="eyebrow">Chapter 12 of 12 &middot; Agents in production</p>
+    <h1 id="page-title">Build evals from your errors</h1>
+    <p class="lead">Generic benchmark scores tell you almost nothing about whether your agent works on your company&rsquo;s data. Real evaluations start by reading your own failures, naming them plainly, measuring rater agreement, and building cheap checks before expensive judges. By Hemanth Reganti, Alumnus of Harvard Business School.</p>
+  </div>
+</section>
+<nav class="dp-subnav" aria-label="Agents in production chapters">
+  <div class="container dp-subnav-inner">
+    <a class="dp-subnav-home" href="/deep/">Agents in production</a>
+    <ol class="dp-subnav-list">
+      <li><a href="/deep/big-picture/"><span class="dp-sn-num">01</span> Big picture</a></li>
+      <li><a href="/deep/inside-an-llm/"><span class="dp-sn-num">02</span> Inside an LLM</a></li>
+      <li><a href="/deep/knowledge/"><span class="dp-sn-num">03</span> Knowledge</a></li>
+      <li><a href="/deep/tools-and-mcp/"><span class="dp-sn-num">04</span> Tools &amp; MCP</a></li>
+      <li><a href="/deep/memory-workflows-triggers/"><span class="dp-sn-num">05</span> Memory &amp; loops</a></li>
+      <li><a href="/deep/observability-and-evals/"><span class="dp-sn-num">06</span> Observability &amp; evals</a></li>
+      <li><a href="/deep/guardrails-and-red-teaming/"><span class="dp-sn-num">07</span> Guardrails &amp; red-teaming</a></li>
+      <li><a href="/deep/build-the-harness/"><span class="dp-sn-num">08</span> Build the harness</a></li>
+      <li><a href="/deep/unlearning/"><span class="dp-sn-num">09</span> Unlearning</a></li>
+      <li><a href="/deep/small-models/"><span class="dp-sn-num">10</span> Small models</a></li>
+      <li><a href="/deep/builder-lane/"><span class="dp-sn-num">11</span> Builder lane</a></li>
+      <li><a href="/deep/evals-from-errors/" aria-current="page"><span class="dp-sn-num">12</span> Evals from errors</a></li>
+    </ol>
+  </div>
+</nav>
+
+<section class="section">
+  <div class="container narrow dp-article">
+
+    <h2>1. Start with about 100 real traces, not a generic benchmark</h2>
+    <p>Most teams build evaluations backwards. They pull a public leaderboard, write twenty vague rubrics about tone or helpfulness, and wire an expensive language model to grade every output from 1 to 5. Weeks later, the dashboard looks green while real users still complain that the agent misses obvious facts or calls the wrong tool.</p>
+    <p>A working evaluation loop starts in the opposite direction, grounded in your own production or pilot logs. Hamel Husain lays out this error-first method clearly in <cite>Your AI Product Needs Evals</cite> and <cite>A Field Guide to Rapidly Improving AI Products</cite>. Follow six concrete steps:</p>
+    <ol>
+      <li><strong>Collect about 100 real traces.</strong> Pull real inputs, tool calls, retrieved chunks, and final outputs from your own workflow. Do not use toy examples written by the engineer who built the prompt.</li>
+      <li><strong>Read them yourself and write plain notes (open coding).</strong> Sit down with one domain owner and read each trace from start to finish. Write a plain note whenever the agent fails or does something risky: &ldquo;dropped line four of the PDF table,&rdquo; &ldquo;called the update tool instead of lookup,&rdquo; or &ldquo;invented a credit clause.&rdquo;</li>
+      <li><strong>Group the notes into a small failure taxonomy (axial coding).</strong> After reading the batch, cluster similar notes into a short list of clear failure types. Aim for five to eight sharp labels that any team member can recognize.</li>
+      <li><strong>Count each failure type.</strong> Tally how many traces fall into each bucket. In almost every real system, two or three failure types account for most of the pain.</li>
+      <li><strong>Build tests for the top types first.</strong> Write automated checks that catch your biggest failure buckets. Fix the prompt, tool schema, retrieval step, or parser behind the top failure.</li>
+      <li><strong>Re-run after every change.</strong> Every prompt edit, model swap, or retrieval tweak runs through the same suite before release so old failures never sneak back in.</li>
+    </ol>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Four-step error-analysis storyboard: Collect about 100 real traces, write plain failure notes through open coding, group and count failure types through axial coding, and build and re-run tests for the top failure types">
+        <title>Storyboard: Build evals from your own errors</title>
+        <desc>Step 1: Collect about 100 real traces. Step 2: Open coding writes a plain note on each failure. Step 3: Axial coding groups notes into a small counted failure taxonomy. Step 4: Build automated tests for the top failure types and re-run after every change.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="230" rx="6"/>
+
+        <rect class="dp-svg-box" x="18" y="24" width="168" height="182" rx="5"/>
+        <circle class="dp-svg-badge" cx="40" cy="48" r="12"/><text class="dp-svg-badge-text" x="40" y="53">1</text>
+        <text class="dp-svg-title" x="60" y="53">Read traces</text>
+        <text class="dp-svg-text" x="30" y="82">Pull about 100 real</text>
+        <text class="dp-svg-text" x="30" y="100">runs with inputs,</text>
+        <text class="dp-svg-text" x="30" y="118">tools, and outputs.</text>
+        <text class="dp-svg-text" x="30" y="146">No toy prompts.</text>
+
+        <line class="dp-svg-arrow" x1="186" y1="115" x2="202" y2="115"/>
+        <polygon class="dp-svg-arrow-head" points="202,110 210,115 202,120"/>
+
+        <rect class="dp-svg-box" x="210" y="24" width="168" height="182" rx="5"/>
+        <circle class="dp-svg-badge" cx="232" cy="48" r="12"/><text class="dp-svg-badge-text" x="232" y="53">2</text>
+        <text class="dp-svg-title" x="252" y="53">Open coding</text>
+        <text class="dp-svg-text" x="222" y="82">Write one plain</text>
+        <text class="dp-svg-text" x="222" y="100">note on every</text>
+        <text class="dp-svg-text" x="222" y="118">failure you see.</text>
+        <text class="dp-svg-text" x="222" y="146">Stay concrete.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="115" x2="394" y2="115"/>
+        <polygon class="dp-svg-arrow-head" points="394,110 402,115 394,120"/>
+
+        <rect class="dp-svg-box-accent" x="402" y="24" width="168" height="182" rx="5"/>
+        <circle class="dp-svg-badge" cx="424" cy="48" r="12"/><text class="dp-svg-badge-text" x="424" y="53">3</text>
+        <text class="dp-svg-title" x="444" y="53">Axial coding</text>
+        <text class="dp-svg-text" x="414" y="82">Group notes into a</text>
+        <text class="dp-svg-text" x="414" y="100">small taxonomy and</text>
+        <text class="dp-svg-text" x="414" y="118">count every bucket.</text>
+        <text class="dp-svg-text" x="414" y="146">Rank top failures.</text>
+
+        <line class="dp-svg-arrow" x1="570" y1="115" x2="586" y2="115"/>
+        <polygon class="dp-svg-arrow-head" points="586,110 594,115 586,120"/>
+
+        <rect class="dp-svg-box-ink" x="594" y="24" width="148" height="182" rx="5"/>
+        <circle class="dp-svg-badge" cx="616" cy="48" r="12"/><text class="dp-svg-badge-text" x="616" y="53">4</text>
+        <text class="dp-svg-title-inv" x="636" y="53">Test &amp; re-run</text>
+        <text class="dp-svg-text-inv" x="606" y="82">Build checks for</text>
+        <text class="dp-svg-text-inv" x="606" y="100">top failures first.</text>
+        <text class="dp-svg-text-inv" x="606" y="126">Re-run after every</text>
+        <text class="dp-svg-text-inv" x="606" y="144">prompt or model</text>
+        <text class="dp-svg-text-inv" x="606" y="162">change.</text>
+      </svg>
+      <figcaption>Error analysis turns real failures into a counted taxonomy and a repeatable regression suite.</figcaption>
+    </figure>
+
+    <p>Reading traces feels slow for one afternoon, then saves months of guesswork. Instead of debating abstract prompt tricks, the team looks at a ranked table of real failure counts and fixes the top problem first.</p>
+
+    <h2>2. Judge cost: cheap checks first, LLM judge second, human calibration always</h2>
+    <p>Once you have a failure taxonomy, you need a way to score traces automatically without burning your budget on evaluation calls. Do not send every trace straight to a large LLM judge. Build a three-layer evaluation funnel:</p>
+    <ol>
+      <li><strong>Layer 1: Cheap deterministic checks first.</strong> Use plain code, schema validators, regex checks, SQL or tool-call assertions, and small classifiers. Did the output return valid JSON? Did the agent call only read-only tools? Does the cited invoice number exist in the input? Code checks run in milliseconds, cost nearly nothing, and never drift.</li>
+      <li><strong>Layer 2: An LLM judge only on what is left.</strong> Use a model-based judge only for failures that code cannot check, such as whether a drafted explanation stays grounded in the retrieved policy or misses a subtle exception rule. Keep every judge binary (pass or fail on one specific failure mode) rather than a vague five-point rating scale.</li>
+      <li><strong>Layer 3: A human sample to calibrate.</strong> Never trust an LLM judge on faith. Have domain owners label a held-out sample of traces, then compare the judge&rsquo;s verdicts against the human labels. Measure agreement before you wire the judge into a release gate, and re-check it whenever the workflow or model changes.</li>
+    </ol>
+    <p>This funnel keeps evaluation bills small and speeds up every engineering loop. Deterministic checks fail fast on every pull request, while calibrated LLM judges run only on the nuanced cases that truly need them.</p>
+
+    <div class="dp-table-wrap">
+      <table class="dp-table">
+        <caption>Evaluation funnel: match check cost to failure type</caption>
+        <thead>
+          <tr>
+            <th scope="col">Layer</th>
+            <th scope="col">How it runs</th>
+            <th scope="col">Best failures to catch</th>
+            <th scope="col">Calibration duty</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Deterministic code</strong></td>
+            <td>Rules, schema checks, regex, and tool-argument assertions.</td>
+            <td>Format errors, missing citations, forbidden tool calls, and out-of-range totals.</td>
+            <td>Unit tests against real trace fixtures.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Small classifier</strong></td>
+            <td>Fast narrow model or lightweight embedding check.</td>
+            <td>Intent routing errors, duplicate detection, and known bad categories.</td>
+            <td>Check precision and recall on a held-out human sample.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Binary LLM judge</strong></td>
+            <td>Large model scoring pass or fail on one specific failure mode.</td>
+            <td>Policy nuance, subtle reasoning mistakes, and tone or grounding gaps.</td>
+            <td>Measure Cohen&rsquo;s kappa against domain-owner labels before trusting it.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Human review</strong></td>
+            <td>Domain owner and engineer reading real traces directly.</td>
+            <td>New failure modes, rubric drift, and high-stakes edge cases.</td>
+            <td>Two raters compare labels independently to keep definitions sharp.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>3. Agreement: how Cohen&rsquo;s kappa tells you if your labels are real</h2>
+    <p>Suppose two reviewers—or one human reviewer and one LLM judge—label the same batch of traces. They agree on most of the rows. Does that mean your rubric is clear? Not necessarily. If nearly every trace is a &ldquo;Pass,&rdquo; two raters who guess &ldquo;Pass&rdquo; blindly will agree most of the time by pure luck.</p>
+    <p>In 1960, psychologist Jacob Cohen introduced <strong>Cohen&rsquo;s kappa</strong> (&kappa;) in <cite>Educational and Psychological Measurement</cite> (volume 20, issue 1) to solve exactly this problem. Kappa measures how much two raters agree <em>above and beyond what random chance would produce</em>.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 240" role="img" aria-label="Four-step storyboard explaining Cohen's kappa: two raters label the same traces independently, count exact matches for observed agreement po, compute chance agreement pe from each rater's label shares, and compute kappa as (po minus pe) divided by (1 minus pe)">
+        <title>Storyboard: How Cohen&rsquo;s kappa works in four plain steps</title>
+        <desc>Step 1: Two raters label the same traces independently without seeing each other's labels. Step 2: Count exact matches divided by total traces to get observed agreement po. Step 3: Compute chance agreement pe from how often each rater uses each label. Step 4: Subtract chance from observed agreement and divide by the room left above chance.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="240" rx="6"/>
+
+        <rect class="dp-svg-box" x="18" y="24" width="168" height="192" rx="5"/>
+        <circle class="dp-svg-badge" cx="40" cy="48" r="12"/><text class="dp-svg-badge-text" x="40" y="53">1</text>
+        <text class="dp-svg-title" x="60" y="53">Label blind</text>
+        <text class="dp-svg-text" x="30" y="82">Rater A and Rater B</text>
+        <text class="dp-svg-text" x="30" y="100">tag the exact same</text>
+        <text class="dp-svg-text" x="30" y="118">traces independently</text>
+        <text class="dp-svg-text" x="30" y="136">using the same</text>
+        <text class="dp-svg-text" x="30" y="154">taxonomy labels.</text>
+
+        <line class="dp-svg-arrow" x1="186" y1="120" x2="202" y2="120"/>
+        <polygon class="dp-svg-arrow-head" points="202,115 210,120 202,125"/>
+
+        <rect class="dp-svg-box" x="210" y="24" width="168" height="192" rx="5"/>
+        <circle class="dp-svg-badge" cx="232" cy="48" r="12"/><text class="dp-svg-badge-text" x="232" y="53">2</text>
+        <text class="dp-svg-title" x="252" y="53">Observed po</text>
+        <text class="dp-svg-text" x="222" y="82">Count how many</text>
+        <text class="dp-svg-text" x="222" y="100">traces got the same</text>
+        <text class="dp-svg-text" x="222" y="118">label from both</text>
+        <text class="dp-svg-text" x="222" y="136">raters. Divide by</text>
+        <text class="dp-svg-text" x="222" y="154">total traces.</text>
+
+        <line class="dp-svg-arrow" x1="378" y1="120" x2="394" y2="120"/>
+        <polygon class="dp-svg-arrow-head" points="394,115 402,120 394,125"/>
+
+        <rect class="dp-svg-box-accent" x="402" y="24" width="168" height="192" rx="5"/>
+        <circle class="dp-svg-badge" cx="424" cy="48" r="12"/><text class="dp-svg-badge-text" x="424" y="53">3</text>
+        <text class="dp-svg-title" x="444" y="53">Chance pe</text>
+        <text class="dp-svg-text" x="414" y="82">For each label, take</text>
+        <text class="dp-svg-text" x="414" y="100">Rater A&rsquo;s share times</text>
+        <text class="dp-svg-text" x="414" y="118">Rater B&rsquo;s share, then</text>
+        <text class="dp-svg-text" x="414" y="136">add those products</text>
+        <text class="dp-svg-text" x="414" y="154">across all labels.</text>
+
+        <line class="dp-svg-arrow" x1="570" y1="120" x2="586" y2="120"/>
+        <polygon class="dp-svg-arrow-head" points="586,115 594,120 586,125"/>
+
+        <rect class="dp-svg-box-ink" x="594" y="24" width="148" height="192" rx="5"/>
+        <circle class="dp-svg-badge" cx="616" cy="48" r="12"/><text class="dp-svg-badge-text" x="616" y="53">4</text>
+        <text class="dp-svg-title-inv" x="636" y="53">Compute kappa</text>
+        <text class="dp-svg-text-inv" x="606" y="84">kappa =</text>
+        <text class="dp-svg-text-inv" x="606" y="104">(po &minus; pe) / (1 &minus; pe)</text>
+        <text class="dp-svg-text-inv" x="606" y="136">1.0 = exact match</text>
+        <text class="dp-svg-text-inv" x="606" y="156">0.0 = pure chance</text>
+      </svg>
+      <figcaption>Cohen&rsquo;s kappa strips out lucky guesses so you know whether two raters truly share the same definition of a failure.</figcaption>
+    </figure>
+
+    <details class="dp-curious">
+      <summary>For the curious: exact formula for Cohen&rsquo;s kappa</summary>
+      <p>Let <code>p_o</code> be observed agreement (the fraction of traces where Rater A and Rater B chose the exact same label) and <code>p_e</code> be expected agreement by chance:</p>
+      <code class="dp-formula">kappa = (po - pe) / (1 - pe)</code>
+      <p>To compute <code>p_e</code> over categories <code>c = 1 .. K</code>, multiply each rater&rsquo;s marginal frequency for category <code>c</code> and sum across categories:</p>
+      <code class="dp-formula">pe = sum_c [ (count_A(c) / N) * (count_B(c) / N) ]</code>
+      <p>For a quick hand-worked 2&times;2 example on <code>N = 10</code> traces: suppose Rater A and Rater B both say Pass on <code>4</code> traces and both say Fail on <code>4</code> traces, while disagreeing on <code>2</code> traces (one Pass/Fail and one Fail/Pass). Then <code>po = 8 / 10 = 0.8</code>. Each rater chose Pass on <code>5 / 10</code> and Fail on <code>5 / 10</code>, so <code>pe = (0.5 * 0.5) + (0.5 * 0.5) = 0.5</code>. That gives <code>kappa = (0.8 - 0.5) / (1 - 0.5) = 0.6</code>. When raters agree on every trace, <code>po = 1</code> and <code>kappa = 1</code>. When observed agreement equals chance (<code>po = pe</code>), <code>kappa = 0</code>.</p>
+    </details>
+
+    <p>How should a team act on kappa? When kappa is low, do not blame the model and do not build an LLM judge yet. Low kappa means your human reviewers do not agree on what counts as a failure. Pull up the exact traces where Rater A and Rater B disagreed, discuss the edge cases, and tighten the label definitions until two people can label a fresh sample consistently. Only then should you measure an LLM judge against those human labels.</p>
+
+    <h2>4. Document parsing as its own gate</h2>
+    <p>In enterprise workflows, many apparent &ldquo;agent reasoning failures&rdquo; are not reasoning failures at all. An accounts payable agent approves the wrong amount because the PDF parser merged two table columns. A contract review agent misses a renewal date because optical character recognition dropped a footer on page two. A claims agent misroutes a case because a scanned checkbox was read backwards.</p>
+    <p>If you test only the final agent decision, you cannot tell whether to fix the parser or the agent prompt. Put <strong>document parsing behind its own separate gate</strong>:</p>
+    <ol>
+      <li><strong>Build a field-level answer key.</strong> Take a representative set of real invoices, packing slips, contracts, or PDFs—including messy scans, multi-page tables, and landscape pages. Record the exact ground-truth values for every required field (vendor name, invoice number, line quantities, unit amounts, totals, dates).</li>
+      <li><strong>Score extraction accuracy first.</strong> Compare the parser&rsquo;s structured output field by field against the answer key before the agent ever sees the document.</li>
+      <li><strong>Gate changes separately.</strong> When a document template or parser library changes, run the parsing gate on its own. Score the agent&rsquo;s reasoning and tool calls only on inputs that passed the parsing gate.</li>
+    </ol>
+    <p>Separating parsing from reasoning turns a mysterious end-to-end drop into an immediate diagnosis. You fix broken PDF extraction in the parser instead of stuffing fragile workarounds into the agent prompt.</p>
+
+    <h2>5. The leader decision rule for evaluations</h2>
+    <p>Leaders do not need to write evaluation scripts, yet leaders must refuse to promote an agent on demo slides alone. Before any agent moves up an autonomy level or enters production, ask four plain questions:</p>
+    <ol>
+      <li><strong>Did the team read real traces?</strong> Ask to see the top failure buckets counted from real company runs, not a public benchmark score.</li>
+      <li><strong>Are cheap checks running first?</strong> Verify that format, tool-scope, and schema checks run as deterministic code before any expensive LLM judge runs.</li>
+      <li><strong>Is the judge calibrated against people?</strong> Ask for the rater agreement score between the LLM judge and a domain owner on a held-out sample. If nobody measured agreement, do not trust the dashboard.</li>
+      <li><strong>Is document parsing gated on its own?</strong> If the workflow reads invoices, contracts, or PDFs, ask for field-level extraction accuracy against an answer key separate from the agent&rsquo;s reasoning score.</li>
+    </ol>
+
+    <h2>6. Meridian storyboard (illustrative): fixing the top AP failure first</h2>
+    <p>Follow Meridian Industries (illustrative case from <cite>The Autonomous Enterprise</cite>) as its accounts payable team replaces a vague prompt rubric with error analysis, a parsing gate, and a calibrated check.</p>
+
+    <figure class="dp-figure">
+      <svg viewBox="0 0 760 230" role="img" aria-label="Three-step illustrative Meridian storyboard: reading 100 AP traces reveals PDF table drops as the top failure, adding a separate field-level parsing gate fixes the biggest bucket, and calibrating a cheap check plus binary judge keeps regressions out">
+        <title>Storyboard: Meridian builds AP evals from real errors (illustrative)</title>
+        <desc>Step 1: AP lead and engineer read about 100 real traces and discover bad PDF table parsing is the largest failure bucket. Step 2: Team builds a field-level answer key and gates the PDF parser separately from agent reasoning. Step 3: Team adds deterministic code checks first and calibrates one binary LLM judge against human labels with Cohen's kappa.</desc>
+        <rect class="dp-svg-bg" x="0" y="0" width="760" height="230" rx="6"/>
+
+        <rect class="dp-svg-box" x="20" y="24" width="224" height="182" rx="5"/>
+        <circle class="dp-svg-badge" cx="44" cy="48" r="13"/><text class="dp-svg-badge-text" x="44" y="53">1</text>
+        <text class="dp-svg-title" x="66" y="53">Count real errors</text>
+        <text class="dp-svg-text" x="34" y="82">AP lead and engineer read</text>
+        <text class="dp-svg-text" x="34" y="100">about 100 real traces.</text>
+        <text class="dp-svg-text" x="34" y="120">Top failure is not LLM</text>
+        <text class="dp-svg-text" x="34" y="138">reasoning—it is dropped</text>
+        <text class="dp-svg-text" x="34" y="156">PDF table lines.</text>
+        <text class="dp-svg-text" x="34" y="180">(Illustrative Meridian)</text>
+
+        <line class="dp-svg-arrow" x1="244" y1="115" x2="262" y2="115"/>
+        <polygon class="dp-svg-arrow-head" points="262,110 270,115 262,120"/>
+
+        <rect class="dp-svg-box-accent" x="270" y="24" width="224" height="182" rx="5"/>
+        <circle class="dp-svg-badge" cx="294" cy="48" r="13"/><text class="dp-svg-badge-text" x="294" y="53">2</text>
+        <text class="dp-svg-title" x="316" y="53">Gate parsing first</text>
+        <text class="dp-svg-text" x="284" y="82">Team builds a field-level</text>
+        <text class="dp-svg-text" x="284" y="100">invoice answer key.</text>
+        <text class="dp-svg-text" x="284" y="120">Parser fixes are scored</text>
+        <text class="dp-svg-text" x="284" y="138">before agent decisions</text>
+        <text class="dp-svg-text" x="284" y="156">are tested.</text>
+
+        <line class="dp-svg-arrow" x1="494" y1="115" x2="512" y2="115"/>
+        <polygon class="dp-svg-arrow-head" points="512,110 520,115 512,120"/>
+
+        <rect class="dp-svg-box-ink" x="520" y="24" width="220" height="182" rx="5"/>
+        <circle class="dp-svg-badge" cx="544" cy="48" r="13"/><text class="dp-svg-badge-text" x="544" y="53">3</text>
+        <text class="dp-svg-title-inv" x="566" y="53">Cheap checks + kappa</text>
+        <text class="dp-svg-text-inv" x="534" y="82">Code checks catch format</text>
+        <text class="dp-svg-text-inv" x="534" y="100">and tool errors first.</text>
+        <text class="dp-svg-text-inv" x="534" y="120">One binary judge handles</text>
+        <text class="dp-svg-text-inv" x="534" y="138">policy nuance after</text>
+        <text class="dp-svg-text-inv" x="534" y="156">human kappa calibration.</text>
+      </svg>
+      <figcaption>Illustrative Meridian Industries storyboard: error analysis pinpoints PDF parsing as the real bottleneck before anyone rewrites prompts.</figcaption>
+    </figure>
+
+    <h2>7. Interactive lab: failure taxonomy and Cohen&rsquo;s kappa</h2>
+    <p>Paste your own traces below (one per line) or load the 12 built-in sample traces (Sample, illustrative). Tag each trace in both rater columns. The browser computes real label counts, a ranked failure taxonomy, percent agreement, expected chance agreement, and Cohen&rsquo;s kappa with zero network calls.</p>
+
+    <div class="dp-lab" data-evals-lab data-evals-mode="dual">
+      <noscript><p>Turn on JavaScript to run the browser-only failure taxonomy and Cohen&rsquo;s kappa calculator.</p></noscript>
+    </div>
+
+    <p>Building a personal agent on your own desk? Try the lighter one-rater version of this exact tool in <a href="/build/check-it/">Check it works</a>.</p>
+
+    <div class="dp-box">
+      <h2>Key takeaways</h2>
+      <ul>
+        <li>Start with about 100 real traces: write plain failure notes (open coding), group them into a small taxonomy (axial coding), count each type, fix the top failures first, and re-run after every change.</li>
+        <li>Control judge cost with a funnel: run cheap deterministic checks first, use an LLM judge only on what remains, and calibrate the judge against human labels before trusting it.</li>
+        <li>Use Cohen&rsquo;s kappa, <code>(po - pe) / (1 - pe)</code>, to measure rater agreement above chance. Fix unclear label definitions whenever kappa is low.</li>
+        <li>Score document parsing against a field-level answer key as its own gate before evaluating an agent&rsquo;s downstream decisions.</li>
+      </ul>
+    </div>
+
+    <div class="dp-box">
+      <h2>In the book</h2>
+      <ul>
+        <li><strong>Chapter 06:</strong> Golden evaluation sets, trajectory checks, production readiness gates, and regression testing before promotion.</li>
+        <li><strong>Chapter 04:</strong> Picking the simplest engine that works, including deterministic checks before model calls.</li>
+        <li><strong>Chapter 25:</strong> Measuring whether an agent pays in cost per completed outcome after review and rework.</li>
+      </ul>
+    </div>
+
+    <section class="dp-sources" data-deep-sources aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources</h2>
+      <ol>
+        <li>Hemanth Reganti, <cite>The Autonomous Enterprise</cite> (first edition, November 2026), Chapters 04, 06 and 25.</li>
+        <li>Hamel Husain, &ldquo;Your AI Product Needs Evals,&rdquo; <a href="https://hamel.dev/blog/posts/evals/" rel="noopener" target="_blank">hamel.dev/blog/posts/evals/</a>.</li>
+        <li>Hamel Husain, &ldquo;A Field Guide to Rapidly Improving AI Products,&rdquo; <a href="https://hamel.dev/blog/posts/field-guide/" rel="noopener" target="_blank">hamel.dev/blog/posts/field-guide/</a>.</li>
+        <li>Jacob Cohen, &ldquo;A Coefficient of Agreement for Nominal Scales,&rdquo; <cite>Educational and Psychological Measurement</cite>, 20(1), 1960.</li>
+      </ol>
+    </section>
+
+  </div>
+</section>
+<section class="section section-paper-2 dp-next-band" aria-labelledby="dp-next-title">
+  <div class="container narrow">
+    <p class="eyebrow">Put this chapter to work</p>
+    <h2 id="dp-next-title" class="h-sm">Continue the track or test your own company</h2>
+    <p>Score your company on the five decisions in two minutes, or ask the Research Lab a question grounded in the book.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="/check/">Take the 2-minute check</a>
+      <a class="btn btn-dark" href="/lab/">Open Research Lab</a>
+      <a class="btn btn-ghost" href="/deep/">All deep dives</a>
+    </div>
+    <nav class="dp-pager" aria-label="Chapter navigation">
+      <a class="dp-pager-link" href="/deep/builder-lane/"><span class="dp-pager-dir">Previous chapter</span><strong>11. Builder lane</strong></a>
+      <a class="dp-pager-link dp-pager-next" href="/check/"><span class="dp-pager-dir">Apply what you learned</span><strong>Take the 2-minute check</strong></a>
+    </nav>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="/" aria-label="The Autonomous Enterprise: human-led, agent-operated, home"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="3" fill="#F2622E"/><path fill="#141414" d="M5 23h3v4H5zM9.5 20h3v7h-3zM14 17h3v10h-3zM18.5 13h3v14h-3zM23 9h3v18h-3z"/></svg><span class="brand-text"><span class="brand-name">The Autonomous Enterprise</span> <span class="brand-sub">Human-led, agent-operated</span></span></a>
+      <p>Author, speaker and advisor on human-led, agent-operated enterprises.</p>
+      <p>&copy; 2026 Hemanth Reganti</p>
+      <p>We delete your information after your conversation is over. If you ask for a report, we delete your email as soon as it is sent. Published Lab posts stay public only if you choose to publish them.</p>
+    </div>
+    <div>
+      <ul class="footer-links" aria-label="Site">
+        <li><a href="/book/">Book</a></li>
+        <li><a href="/frameworks/">Frameworks</a></li>
+        <li><a href="/blueprints/">Blueprints</a></li>
+        <li><a href="/deep/">Deep dives</a></li>
+        <li><a href="/build/">For builders</a></li>
+        <li><a href="/ideas/">Ideas</a></li>
+        <li><a href="/findings/">Findings</a></li>
+        <li><a href="/check/">Take the 2-minute check</a></li>
+        <li><a href="/lab/">Research Lab</a></li>
+        <li><a href="/speaking/">Speaking &amp; Advisory</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+      </ul>
+      <ul class="footer-links footer-ext" aria-label="Elsewhere">
+        <li><a href="/contact/#press">Press kit</a></li>
+        <li><a href="https://www.amazon.com/dp/B0HS8HG6DP" rel="noopener" target="_blank">Amazon<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <li><a href="https://www.linkedin.com/in/hemanth-reganti-147153178/" rel="noopener" target="_blank">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<a class="guide-fab" href="/talk/" data-guide-open aria-haspopup="dialog"><span class="guide-fab-mark" aria-hidden="true"></span>Talk to the book</a>
+</body>
+</html>

@@ -9,6 +9,7 @@ import { graphsVars } from './graphs-static.mjs';
 import { unsVars } from './uns-static.mjs';
 import { TEAM_DATA_FILE, loadTeam, teamKnowledge, teamVars } from './team-static.mjs';
 import { DEEP_CHAPTERS, FINDING_DEEP_MAP, deepCards, deepCrumb, deepPager, deepSubnav } from './deep-static.mjs';
+import { BUILD_PAGES, buildCards, buildCrumb, buildPager, buildSubnav } from './build-track-static.mjs';
 import { checkDeepDist } from './check-deep.mjs';
 import { buildGraphs, writeGraphs } from '../tools/build-graphs.mjs';
 import vm from 'node:vm';
@@ -96,9 +97,9 @@ export const PAGES = [
   },
   {
     src: 'deep.html', out: 'deep/index.html', path: '/deep/', nav: 'DEEP', deep: 'hub',
-    title: 'Agents in Production: Ten Deep Dives | Human-Led Enterprise',
+    title: 'Agents in Production: Twelve Deep Dives | Human-Led Enterprise',
     description:
-      'A ten-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning with LoRA and QLoRA.',
+      'A twelve-chapter learning track for leaders and architects on how enterprise AI agents work from demo to production, including small-model tuning, employee builder lanes, and error-driven evals.',
     sitemap: true, priority: '0.9',
   },
   ...DEEP_CHAPTERS.map((ch) => ({
@@ -109,6 +110,24 @@ export const PAGES = [
     deep: ch.slug,
     title: `${ch.num}. ${ch.title} | Agents in Production | Human-Led Enterprise`,
     description: ch.summary,
+    sitemap: true,
+    priority: '0.8',
+  })),
+  {
+    src: 'build.html', out: 'build/index.html', path: '/build/', nav: 'BUILD', buildTrack: 'hub',
+    title: 'Build Your Own Agent: A Lane for Individual Builders | Human-Led Enterprise',
+    description:
+      'A practical lane for one person building AI agents for their own work: first agent, staying safe from the lethal trifecta, checking 30 runs, and knowing when it becomes a work tool.',
+    sitemap: true, priority: '0.9',
+  },
+  ...BUILD_PAGES.map((bp) => ({
+    src: `build-${bp.slug}.html`,
+    out: `build/${bp.slug}/index.html`,
+    path: bp.path,
+    nav: 'BUILD',
+    buildTrack: bp.slug,
+    title: `${bp.num}. ${bp.title} | Build Your Own Agent | Human-Led Enterprise`,
+    description: bp.summary,
     sitemap: true,
     priority: '0.8',
   })),
@@ -487,7 +506,7 @@ export function build() {
   for (const f of readdirSync(join(SRC, 'static'))) cpSync(join(SRC, 'static', f), join(DIST, f), { recursive: true });
 
   const layout = read(join(SRC, 'partials', 'layout.html'));
-  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', 'check-core.js', 'check-ui.js', 'check.css', 'lab-ui.js', 'lab.css', 'findings.css', 'deep.css', 'deep-bpe.js', 'deep-lora.js', 'deep-labs.js', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
+  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', 'check-core.js', 'check-ui.js', 'check.css', 'lab-ui.js', 'lab.css', 'findings.css', 'deep.css', 'deep-bpe.js', 'deep-lora.js', 'deep-tier.js', 'deep-evals.js', 'build-trifecta.js', 'deep-labs.js', 'deep-build-labs.js', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
 
   const bpVars = blueprintVars(join(SRC, 'assets'));
   const recording = writeRecording();
@@ -541,18 +560,30 @@ export function build() {
               ? `<link rel="stylesheet" href="${assetUrl('deep.css')}">\n` +
                 (page.deep === 'inside-an-llm' ? `<script src="${assetUrl('deep-bpe.js')}" defer></script>\n` : '') +
                 (page.deep === 'small-models' ? `<script src="${assetUrl('deep-lora.js')}" defer></script>\n` : '') +
+                (page.deep === 'builder-lane' ? `<script src="${assetUrl('deep-tier.js')}" defer></script>\n<script src="${assetUrl('deep-build-labs.js')}" defer></script>\n` : '') +
+                (page.deep === 'evals-from-errors' ? `<script src="${assetUrl('deep-evals.js')}" defer></script>\n<script src="${assetUrl('deep-build-labs.js')}" defer></script>\n` : '') +
                 (['inside-an-llm', 'knowledge', 'guardrails-and-red-teaming', 'unlearning', 'small-models'].includes(page.deep) ? `<script src="${assetUrl('deep-labs.js')}" defer></script>\n` : '')
+            : page.buildTrack
+              ? `<link rel="stylesheet" href="${assetUrl('deep.css')}">\n` +
+                (page.buildTrack === 'stay-safe' ? `<script src="${assetUrl('build-trifecta.js')}" defer></script>\n<script src="${assetUrl('deep-build-labs.js')}" defer></script>\n` : '') +
+                (page.buildTrack === 'check-it' ? `<script src="${assetUrl('deep-evals.js')}" defer></script>\n<script src="${assetUrl('deep-build-labs.js')}" defer></script>\n` : '') +
+                (page.buildTrack === 'take-it-to-work' ? `<script src="${assetUrl('deep-tier.js')}" defer></script>\n<script src="${assetUrl('deep-build-labs.js')}" defer></script>\n` : '')
               : '',
       NAV_SPEAKING: page.nav === 'SPEAKING' ? ' aria-current="page"' : '',
       NAV_IDEAS: page.nav === 'IDEAS' ? ' aria-current="page"' : '',
       NAV_BLUEPRINTS: page.nav === 'BLUEPRINTS' ? ' aria-current="page"' : '',
       NAV_DEEP: page.nav === 'DEEP' ? ' aria-current="page"' : '',
+      NAV_BUILD: page.nav === 'BUILD' ? ' aria-current="page"' : '',
       NAV_CHECK: page.nav === 'CHECK' ? ' aria-current="page"' : '',
       NAV_LAB: page.nav === 'LAB' ? ' aria-current="page"' : '',
       DEEP_SUBNAV: page.deep ? deepSubnav(page.deep) : '',
       DEEP_CRUMB: page.deep && page.deep !== 'hub' ? deepCrumb(page.deep) : '',
       DEEP_PAGER: page.deep && page.deep !== 'hub' ? deepPager(page.deep) : '',
       DEEP_CARDS: page.deep === 'hub' ? deepCards() : '',
+      BUILD_SUBNAV: page.buildTrack ? buildSubnav(page.buildTrack) : '',
+      BUILD_CRUMB: page.buildTrack && page.buildTrack !== 'hub' ? buildCrumb(page.buildTrack) : '',
+      BUILD_PAGER: page.buildTrack && page.buildTrack !== 'hub' ? buildPager(page.buildTrack) : '',
+      BUILD_CARDS: page.buildTrack === 'hub' ? buildCards() : '',
       BP_SUBNAV: page.bp ? subnav(page.bp) : page.src === 'reimagine.html' ? subnav('reimagine') : page.src === 'team.html' ? subnav('team') : '',
       BP_CRUMB: page.bp ? breadcrumb(page.bp) : '',
       BP_PAGER: page.bp ? pager(page.bp) : '',
