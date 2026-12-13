@@ -195,13 +195,15 @@
       var kappaHtml = '';
       if (!isSingle && res.agreement) {
         var ag = res.agreement;
-        var verdict = ag.kappa == null
+        var verdict = ag.n === 0
           ? 'Add at least one labelled trace.'
-          : ag.kappa >= 0.8
-            ? 'Strong agreement: your failure labels are clear enough to automate checks.'
-            : ag.kappa >= 0.6
-              ? 'Moderate agreement: review the traces where raters disagreed and sharpen label definitions.'
-              : 'Low agreement: do not build an LLM judge yet. Rewrite the rubric with both raters first.';
+          : ag.kappa == null
+            ? 'All compared traces share one label, so kappa is undefined (0/0). Add more varied traces before automating.'
+            : ag.kappa >= 0.8
+              ? 'Strong agreement: your failure labels are clear enough to automate checks.'
+              : ag.kappa >= 0.6
+                ? 'Moderate agreement: review the traces where raters disagreed and sharpen label definitions.'
+                : 'Low agreement: do not build an LLM judge yet. Rewrite the rubric with both raters first.';
         kappaHtml =
           '<div class="dp-lc-results">' +
             '<div class="dp-lc-stat"><span>Traces compared</span><strong>' + ag.n + '</strong><small>' + ag.agreed + ' exact matches</small></div>' +

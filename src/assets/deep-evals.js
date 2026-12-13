@@ -136,7 +136,7 @@
 
     var kappa;
     if (Math.abs(1 - pe) < 1e-12) {
-      kappa = Math.abs(1 - po) < 1e-12 ? 1 : 0;
+      kappa = null;
     } else {
       kappa = (po - pe) / (1 - pe);
     }

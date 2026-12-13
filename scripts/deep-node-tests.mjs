@@ -453,6 +453,13 @@ test('deep-evals: matches hand-worked Cohen kappa cases and computes ranked taxo
   assert.equal(single.agreement, null);
   assert.equal(single.taxonomy.total, 12);
 
+  // Single-label batch => pe = 1, 1 - pe = 0, kappa is undefined (null) rather than 1
+  const singleLabel = evals.computeKappa(['Pass', 'Pass', 'Pass'], ['Pass', 'Pass', 'Pass']);
+  assert.equal(singleLabel.n, 3);
+  assert.equal(singleLabel.po, 1);
+  assert.equal(singleLabel.pe, 1);
+  assert.equal(singleLabel.kappa, null);
+
   // Imported traces start unlabeled so unreviewed rows do not inflate pass counts or agreement
   const parsed = evals.parseTraces('Run 1\nRun 2\n');
   assert.equal(parsed.length, 2);
