@@ -353,7 +353,7 @@ fieldset.field legend { padding: 0; margin-bottom: 0.35rem; }
 /* Footer */
 .site-footer { background: var(--ink); color: var(--muted-on-ink); padding-block: 3rem; border-top: 4px solid var(--rule); font-size: 0.95rem; }
 .footer-grid { display: grid; gap: 1.5rem; }
-@media (min-width: 48rem) { .footer-grid { grid-template-columns: 1fr auto; align-items: end; } }
+@media (min-width: 48rem) { .footer-grid { grid-template-columns: minmax(16rem, 24rem) 1fr; align-items: start; gap: 2rem 4rem; } }
 .site-footer .brand { color: var(--paper); margin-bottom: 0.75rem; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; margin: 0; padding: 0; }
 .footer-links a { color: var(--paper); }
@@ -372,7 +372,8 @@ fieldset.field legend { padding: 0; margin-bottom: 0.35rem; }
 /* Brand */
 .brand-text { display: flex; flex-direction: column; gap: 0.15rem; }
 .brand-sub { font-family: var(--font-body); font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 0.78rem; color: var(--muted-on-ink); }
-.footer-ext { margin-top: 0.75rem; }
+.footer-ext { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,0.12); }
+@media (min-width: 48rem) { .footer-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem 1.5rem; } }
 
 /* Quotes */
 .quote-card { list-style: none; display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; background: var(--white); color: var(--ink); border: 1px solid var(--line); border-top: 4px solid var(--rule); border-radius: var(--radius); padding: 1.5rem; }
