@@ -139,6 +139,13 @@ export const PAGES = [
     sitemap: true, priority: '0.9',
   },
   {
+    src: 'atlas.html', out: 'atlas/index.html', path: '/atlas/', nav: 'BLUEPRINTS',
+    title: 'The Enterprise Atlas Film: Every Function, One Case Each | Human-Led Enterprise',
+    description:
+      'One film with chapters: record to report, invoice to cash, procurement, supply, service, people, IT, tax, EHS, partners and more. Agents act inside limits; people decide.',
+    sitemap: true, priority: '0.8',
+  },
+  {
     src: 'architecture.html', out: 'architecture/index.html', path: '/architecture/', nav: 'BLUEPRINTS', bp: 'architecture',
     title: 'Reference Architecture for Agent-Operated Work | Human-Led Enterprise',
     description:
@@ -535,6 +542,8 @@ export function build() {
         ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${assetUrl('images/cover-400.webp')} 400w, ${assetUrl('images/cover-800.webp')} 800w, ${assetUrl('images/cover-1200.webp')} 1200w" imagesizes="${HERO_COVER_SIZES}" fetchpriority="high">\n`
         : page.src === 'reimagine.html'
           ? `<link rel="stylesheet" href="${assetUrl('reimagine.css')}">\n<script src="${assetUrl('reimagine-core.js')}" defer></script>\n<script src="${assetUrl('reimagine.js')}" defer></script>\n`
+        : page.src === 'atlas.html'
+          ? `<link rel="stylesheet" href="${assetUrl('atlas.css')}">\n<script src="${assetUrl('atlas.js')}" defer></script>\n`
         : page.src === 'team.html'
           ? `<link rel="stylesheet" href="${assetUrl('models.css')}">\n<link rel="stylesheet" href="${assetUrl('team.css')}">\n<script src="${assetUrl(TEAM_DATA_FILE)}" defer></script>\n<script src="${assetUrl('team-ui.js')}" defer></script>\n`
         : page.src === 'frameworks.html'
