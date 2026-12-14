@@ -19,3 +19,5 @@
 .atlas-s{color:#6b645b;font-size:.8rem}
 .atlas-d{color:#9a9288;font-size:.75rem}
 .atlas-tag{align-self:flex-start;font-size:.68rem;color:#b23a0b;border:1px solid #f2622e;border-radius:10px;padding:0 6px;margin:2px 0}
+
+.atlas-grp{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#b23a0b;margin:0;padding:10px 14px 4px;border-top:1px solid #e4ded3}
