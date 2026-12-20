@@ -146,6 +146,13 @@ export const PAGES = [
     sitemap: true, priority: '0.8',
   },
   {
+    src: 'roadmap.html', out: 'roadmap/index.html', path: '/roadmap/', nav: 'BLUEPRINTS',
+    title: 'The Roadmap as a Transit Map: Four Lines, Five Gates | Human-Led Enterprise',
+    description:
+      'An interactive transit map of the 30-month plan from Chapter 26: data, harness, agents and change run across five phases, and every gate is an interchange where all four lines meet.',
+    sitemap: true, priority: '0.8',
+  },
+  {
     src: 'architecture.html', out: 'architecture/index.html', path: '/architecture/', nav: 'BLUEPRINTS', bp: 'architecture',
     title: 'Reference Architecture for Agent-Operated Work | Human-Led Enterprise',
     description:
@@ -513,7 +520,7 @@ export function build() {
   for (const f of readdirSync(join(SRC, 'static'))) cpSync(join(SRC, 'static', f), join(DIST, f), { recursive: true });
 
   const layout = read(join(SRC, 'partials', 'layout.html'));
-  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', 'check-core.js', 'check-ui.js', 'check.css', 'lab-ui.js', 'lab.css', 'findings.css', 'deep.css', 'deep-bpe.js', 'deep-lora.js', 'deep-tier.js', 'deep-evals.js', 'build-trifecta.js', 'deep-labs.js', 'deep-build-labs.js', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
+  const assetVersion = hash(['styles.css', 'early.js', 'site.js', 'guide.js', 'blueprints.js', 'graphs.js', 'graphs.css', 'uns-core.js', 'uns.js', 'uns.css', 'intake.js', 'intake.css', 'models.js', 'models.css', 'org.js', 'reimagine-core.js', 'reimagine.js', 'reimagine.css', 'check-core.js', 'check-ui.js', 'check.css', 'lab-ui.js', 'lab.css', 'findings.css', 'deep.css', 'deep-bpe.js', 'deep-lora.js', 'deep-tier.js', 'deep-evals.js', 'build-trifecta.js', 'deep-labs.js', 'deep-build-labs.js', 'atlas.css', 'atlas.js', 'roadmap.css', 'roadmap.js', ...BP_DATA_FILES].map((f) => read(join(SRC, 'assets', f))).join(''));
 
   const bpVars = blueprintVars(join(SRC, 'assets'));
   const recording = writeRecording();
@@ -542,6 +549,8 @@ export function build() {
         ? `<link rel="preload" as="image" type="image/webp" imagesrcset="${assetUrl('images/cover-400.webp')} 400w, ${assetUrl('images/cover-800.webp')} 800w, ${assetUrl('images/cover-1200.webp')} 1200w" imagesizes="${HERO_COVER_SIZES}" fetchpriority="high">\n`
         : page.src === 'reimagine.html'
           ? `<link rel="stylesheet" href="${assetUrl('reimagine.css')}">\n<script src="${assetUrl('reimagine-core.js')}" defer></script>\n<script src="${assetUrl('reimagine.js')}" defer></script>\n`
+        : page.src === 'roadmap.html'
+          ? `<link rel="stylesheet" href="${assetUrl('roadmap.css')}">\n<script src="${assetUrl('roadmap.js')}" defer></script>\n`
         : page.src === 'atlas.html'
           ? `<link rel="stylesheet" href="${assetUrl('atlas.css')}">\n<script src="${assetUrl('atlas.js')}" defer></script>\n`
         : page.src === 'team.html'
