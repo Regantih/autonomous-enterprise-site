@@ -26,7 +26,11 @@ beforeAll(() => {
 // The only place an organisation name may appear is the citation block on /blueprints/loops/.
 const CITATION_PAGE = join(DIST, 'blueprints/loops/index.html');
 const CITATION_BLOCK = /<section [^>]*data-citations[^>]*>[\s\S]*?<\/section>/;
+// The organization page's further-reading block may name a vendor, but only in a reading's title or source credit.
+const READING_PAGE = join(DIST, 'blueprints/organization/index.html');
+const READING_BLOCK = /<aside class="fr-block"[\s\S]*?<\/aside>/;
 function withoutCitations(file: string, text: string) {
+  if (file === READING_PAGE) return text.replace(READING_BLOCK, (b) => b.replace(/<span class="fr-src">[^<]*<\/span>/g, '').replace(/(<a [^>]*>)[^<]*/g, '$1'));
   return file === CITATION_PAGE ? text.replace(CITATION_BLOCK, '') : text;
 }
 

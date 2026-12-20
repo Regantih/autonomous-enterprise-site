@@ -1431,3 +1431,12 @@ html { scroll-padding-top: calc(var(--header-h) + 0.75rem); }
   .nudge { left: 0.75rem; right: auto; max-width: calc(100vw - 1.5rem); bottom: 0.75rem; font-size: 0.85rem; white-space: normal; }
 }
 
+
+/* Further reading block (static, in flow; Dec 20, 2026) */
+.fr-block { margin: 2rem 0 0; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-left: 4px solid var(--rule); border-radius: var(--radius); background: var(--white); max-width: 68ch; }
+.fr-block h3 { margin: 0 0 0.75rem; font-size: 1.05rem; }
+.fr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
+.fr-list a { font-weight: 700; }
+.fr-src { font-size: 0.85rem; color: #555; white-space: nowrap; }
+.fr-src::before { content: "\00b7\00a0"; }
+.fr-list p { margin: 0.2rem 0 0; font-size: 0.95rem; }
