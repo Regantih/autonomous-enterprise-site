@@ -408,7 +408,46 @@ describe('Organization page', () => {
     expect(h).toContain('What the book does not cover');
     expect(h).toContain('does not use the one-way and two-way door framing');
     expect(h).toMatch(/<script src="\/assets\/org\.js\?v=[0-9a-f]{10}" defer><\/script>/);
-    expect(h).not.toMatch(VENDORS);
+    // Vendor names may appear only as the source credit inside the further-reading block.
+    expect(h.replace(/<aside class="fr-block"[\s\S]*?<\/aside>/, '')).not.toMatch(VENDORS);
+  });
+  it('has a static "Further reading: teams and AI" block with checked links and plain lines', () => {
+    const h = html('blueprints/organization/index.html');
+    const m = h.match(/<aside class="fr-block" id="further-reading-teams" aria-labelledby="fr-teams-title">([\s\S]*?)<\/aside>/);
+    expect(m, 'block exists').toBeTruthy();
+    const sec = m![1];
+    expect(sec).toContain('<h3 id="fr-teams-title">Further reading: teams and AI</h3>');
+    // It sits in the org section, in normal flow.
+    const org = h.split('id="org"')[1].split('</section>')[0];
+    expect(org).toContain('id="further-reading-teams"');
+    const links = [...sec.matchAll(/<a ([^>]*)href="(https:[^"]+)"([^>]*)>/g)];
+    expect(links.map((l) => l[2])).toEqual([
+      'https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report',
+      'https://claude.dev/blog/solving-code-review-at-anthropic/',
+      'https://www.deeplearning.ai/the-batch/issue-349',
+      'https://www.deeplearning.ai/courses/adapting-teamwork-for-ai-assisted-software-development',
+      'https://www.geekwire.com/2026/satya-nadellas-new-metaphor-for-the-ai-age-we-are-becoming-managers-of-infinite-minds/',
+    ]);
+    for (const l of links) { expect(l[0]).toContain('rel="noopener"'); expect(l[0]).toContain('target="_blank"'); }
+    const items = [...sec.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((x) => x[1]);
+    expect(items.length).toBeGreaterThanOrEqual(4);
+    expect(items.length).toBeLessThanOrEqual(5);
+    for (const it of items) {
+      expect(it).toMatch(/<span class="fr-src">[^<]+<\/span>/);
+      const line = it.match(/<p>([^<]+)<\/p>/);
+      expect(line, it).toBeTruthy();
+      for (const s of sentences(line![1])) expect(s.split(/\s+/).length, s).toBeLessThanOrEqual(25);
+    }
+    // Vendors only as the source credit; no banned names, prices or figures in the plain lines.
+    const lines = items.map((it) => it.match(/<p>([^<]+)<\/p>/)![1]).join(' ');
+    expect(lines).not.toMatch(VENDORS);
+    expect(lines).not.toMatch(/\b(Google|DeepLearning\.AI)\b|[0-9$%]/);
+    expect(sec).not.toMatch(/\b(Hark|SAP|Vizuara|Maven|Gen Academy|Apress|GoingVC|HBS Online|MIT|Sloan|Dataiku)\b/);
+    expect(sec).not.toMatch(/fetch\(|<script|position:\s*(fixed|sticky|absolute)/);
+    const css = readFileSync(join(ROOT, 'src', 'assets', 'styles.css'), 'utf8');
+    const fr = css.split('/* Further reading block')[1] ?? '';
+    expect(fr).toContain('.fr-block');
+    expect(fr).not.toMatch(/position:\s*(fixed|sticky|absolute)|z-index/);
   });
   it('builds the capability matrix from rows with a known who value and short reasons', () => {
     const h = html('blueprints/organization/index.html');
