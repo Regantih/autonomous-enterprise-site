@@ -73,6 +73,15 @@ describe('searchBookSemantic fallbacks', () => {
     expect(vectorize.query).not.toHaveBeenCalled();
   });
 
+  it('falls back when the embedding or the index never answers', async () => {
+    const never = () => new Promise<never>(() => {});
+    const ok = { run: vi.fn().mockResolvedValue({ data: [Array(GUIDE_VECTOR_DIMENSIONS).fill(0.01)] }) };
+    const q = 'who solves the management problem';
+    for (const [ai, vectorize] of [[{ run: never }, { query: vi.fn() }], [ok, { query: never }]] as const) {
+      expect(await searchBookSemantic(q, { ai, vectorize, timeoutMs: 20 })).toEqual(searchBook(q));
+    }
+  });
+
   it('returns semantic hybrid hits when Vectorize matches well', async () => {
     const target = searchBook('trust tiers external agents', 1)[0];
     const ai = {

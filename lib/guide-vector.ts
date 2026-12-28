@@ -17,6 +17,8 @@ export const GUIDE_VECTOR_INDEX = 'book-guide';
 export const GUIDE_VECTOR_MIN_SCORE = 0.35;
 export const GUIDE_VECTOR_TOP_K = 8;
 export const GUIDE_SEARCH_K = 4;
+/** Time allowed for the embedding and the index query together; past it the guide uses keyword search. */
+export const GUIDE_VECTOR_TIMEOUT_MS = 4000;
 
 export interface AiEmbedBinding {
   run(model: string, input: Record<string, unknown>): Promise<unknown>;
@@ -116,9 +118,14 @@ function passagesFromMatches(
   return out;
 }
 
+function withDeadline<T>(p: Promise<T>, ms: number): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  return Promise.race([p, new Promise<T>((_, rej) => { t = setTimeout(() => rej(new Error('deadline')), ms); })]).finally(() => clearTimeout(t));
+}
+
 /**
  * Semantic top-k via Vectorize, hybrid-merged with keyword search.
- * Never throws: any missing binding, embed failure, empty index, or low scores → keyword-only.
+ * Never throws: any missing binding, embed failure, timeout, empty index, or low scores → keyword-only.
  */
 export async function searchBookSemantic(
   query: string,
@@ -128,6 +135,7 @@ export async function searchBookSemantic(
     k?: number;
     topK?: number;
     minScore?: number;
+    timeoutMs?: number;
   } = {},
 ): Promise<Passage[]> {
   const k = opts.k ?? GUIDE_SEARCH_K;
@@ -137,17 +145,16 @@ export async function searchBookSemantic(
   if (!ai || !vectorize || !query.trim()) return keyword();
 
   try {
-    const [qVec] = await embedTexts(ai, [query.slice(0, 500)]);
-    if (!qVec?.length) return keyword();
-
-    const result = await vectorize.query(qVec, {
-      topK: opts.topK ?? GUIDE_VECTOR_TOP_K,
-      returnMetadata: 'indexed',
-    });
+    const lookup = async () => {
+      const [qVec] = await embedTexts(ai, [query.slice(0, 500)]);
+      return vectorize.query(qVec, { topK: opts.topK ?? GUIDE_VECTOR_TOP_K, returnMetadata: 'none' });
+    };
+    const result = await withDeadline(lookup(), opts.timeoutMs ?? GUIDE_VECTOR_TIMEOUT_MS);
     const semantic = passagesFromMatches(result.matches ?? [], opts.minScore ?? GUIDE_VECTOR_MIN_SCORE);
     if (!semantic.length) return keyword();
     return hybridMerge(semantic, searchBook(query, k), k);
-  } catch {
+  } catch (err) {
+    console.error('guide semantic search failed, using keyword search', err instanceof Error ? err.message : err);
     return keyword();
   }
 }
