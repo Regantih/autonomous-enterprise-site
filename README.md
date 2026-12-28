@@ -16,7 +16,7 @@ The Pages project `humanledenterprise` (https://humanledenterprise.pages.dev) de
 | --- | --- | --- |
 | `DB` | D1 database `autonomous-enterprise` | `/api/request`, `/api/guide` (leads + rate limits) |
 | `AI` | Workers AI | `/api/guide` ("Talk to the book"), embeddings for Vectorize |
-| `VECTORIZE` | Vectorize index `book-guide` | `/api/guide` semantic retrieval (optional; falls back to keyword search) |
+| `VECTORIZE` | Vectorize index `book-guide` | `/api/guide` semantic retrieval (off until you finish the one-time setup below; keyword search until then) |
 
 Because `wrangler.toml` contains `pages_build_output_dir`, Cloudflare treats it as the source of truth for the project's bindings; nothing needs adding in the dashboard. If the dashboard shows the bindings as editable and `/api/guide` returns the fallback message, add them there too (Settings → Bindings: D1 `DB`, Workers AI `AI`).
 
@@ -63,7 +63,7 @@ npm run build                    # refresh lib/knowledge.generated.ts if you edi
 npm run index:guide
 ```
 
-`wrangler.toml` already declares the `VECTORIZE` binding to `book-guide`. After the next Pages deploy (or dashboard binding sync), `/api/guide` uses semantic search automatically.
+Then uncomment the `[[vectorize]]` block in `wrangler.toml`, commit and push. The next Pages deploy turns semantic search on. Keep this order: a Pages deploy fails if the binding names an index that does not exist yet.
 
 Useful flags for the indexer:
 
@@ -110,7 +110,7 @@ npm run build         # src/ -> dist/
 npm run dev           # wrangler pages dev on http://localhost:8788 (site, /api/request, /api/guide, local D1; Workers AI calls need `wrangler login`)
 ```
 
-Without a remote Vectorize index, `/api/guide` uses keyword search. Vectorize and Workers AI have no local simulation; after `npm run index:guide`, point local Pages at the remote index (Wrangler `remote = true` on the binding, or dashboard) if you want to exercise semantic retrieval locally.
+Without a remote Vectorize index, `/api/guide` uses keyword search. Vectorize and Workers AI have no local simulation; after `npm run index:guide`, uncomment the `[[vectorize]]` block and add `remote = true` to it if you want to exercise semantic retrieval locally.
 
 
 Checks (also run in CI):
