@@ -15,6 +15,7 @@
     "db:remote": "wrangler d1 execute autonomous-enterprise --remote --file=./schema.sql",
     "db:migrate:local": "wrangler d1 migrations apply autonomous-enterprise --local",
     "db:migrate:remote": "wrangler d1 migrations apply autonomous-enterprise --remote",
+    "index:guide": "node scripts/index-guide-vectors.mjs",
     "deploy": "wrangler pages deploy"
   },
   "devDependencies": {

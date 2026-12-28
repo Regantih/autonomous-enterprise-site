@@ -7,9 +7,14 @@ binding = "DB"
 database_name = "autonomous-enterprise"
 database_id = "c44d5f0d-174a-4f3a-8e54-4ae9a3989eb6"
 
-
-
-
+# Semantic search for "Talk to the book". Create once, then index passages:
+#   npx wrangler vectorize create book-guide --dimensions=768 --metric=cosine
+#   npm run index:guide
+# Dimensions must match @cf/baai/bge-base-en-v1.5 (768). Binding is optional at runtime:
+# if missing or empty, the guide falls back to keyword search.
+[[vectorize]]
+binding = "VECTORIZE"
+index_name = "book-guide"
 
 [ai]
 binding = "AI"

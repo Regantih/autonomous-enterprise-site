@@ -12,15 +12,17 @@ import {
   shouldInvite,
 } from '../../lib/guide';
 import { runTurn, type CallRecord, type ModelCaller, type TurnStop } from '../../lib/guide-agent';
+import { makeGuideSearcher, type GuideVectorize } from '../../lib/guide-vector';
 import { isRateLimited, isSameOrigin } from './request';
 
 /**
  * "Talk to the book": an agent with tools. POST { action: "chat", messages, role?, maturity?, clarified? } -> JSON.
  * Free text works from the first message; role and maturity are optional context from the suggestion chips.
  * Each step of the loop is one real model call (lib/guide-agent.ts); code runs the tools (lib/guide-tools.ts).
- * Caps: every model call, tool steps and fallback calls included, counts against 30 per salted IP hash per hour;
- * 12 visitor messages per conversation. Nothing is stored except the rate-limit rows. The intake handoff only links
- * to the intake agent, which stores a request only after the visitor ticks consent and presses Send.
+ * Book retrieval uses Workers AI embeddings + Vectorize when VECTORIZE is bound, and falls back to keyword search
+ * otherwise. Caps: every model call, tool steps and fallback calls included, counts against 30 per salted IP hash
+ * per hour; 12 visitor messages per conversation. Nothing is stored except the rate-limit rows. The intake handoff
+ * only links to the intake agent, which stores a request only after the visitor ticks consent and presses Send.
  * At a cap or a model failure the response says so plainly. There is no scripted reply.
  */
 
@@ -31,6 +33,8 @@ interface AiBinding {
 export interface Env {
   DB: D1Database;
   AI: AiBinding;
+  /** Optional: Cloudflare Vectorize index `book-guide` for semantic book search. */
+  VECTORIZE?: GuideVectorize | Vectorize;
   RATE_LIMIT_SALT?: string;
 }
 
@@ -127,7 +131,12 @@ export async function onRequestPost({ request, env }: Ctx): Promise<Response> {
 
   const invite = shouldInvite(history);
   const done = countUserTurns(history) >= MAX_TURNS;
-  const result = await runTurn(profile, history, caller, { invite, clarified: input.clarified === true });
+  const searchBook = makeGuideSearcher({ AI: env.AI, VECTORIZE: env.VECTORIZE ?? null });
+  const result = await runTurn(profile, history, caller, {
+    invite,
+    clarified: input.clarified === true,
+    searchBook,
+  });
   const meta = { trace: result.trace, pages: result.pages, handoff: result.handoff, calls, steps: result.steps, latency_ms: Date.now() - t0, done };
   if (!result.ok) {
     const reason = result.stop ?? 'ai_error';

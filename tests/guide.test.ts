@@ -57,17 +57,17 @@ describe('knowledge pack and tools (code, no model)', () => {
     expect(all.flatMap((p) => p.cites)).toEqual(expect.arrayContaining(['Ch 01', 'Ch 21', 'Ch 05', 'Ch 24', 'Ch 25', 'Ch 26']));
   });
 
-  it('search_book finds the right passages and their chapters', () => {
+  it('search_book finds the right passages and their chapters', async () => {
     const hits = searchBook('how do we trust a supplier agent from outside');
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.flatMap((h) => h.cites)).toContain('Ch 23');
-    const r = runTool({ name: 'search_book', args: { query: 'trust tiers external agents' } });
+    const r = await runTool({ name: 'search_book', args: { query: 'trust tiers external agents' } });
     expect(r.trace.label).toMatch(/^Searched the book: .*Ch 23/);
     expect(r.forModel).toContain('T3 act within limits');
-    expect(runTool({ name: 'search_book', args: { query: 'zzzz qqqq' } }).trace.label).toBe('Searched the book: no passage matched');
+    expect((await runTool({ name: 'search_book', args: { query: 'zzzz qqqq' } })).trace.label).toBe('Searched the book: no passage matched');
   });
 
-  it('carries the agent operations team: every agent findable with its department, level, owner and chapter (code, no model)', () => {
+  it('carries the agent operations team: every agent findable with its department, level, owner and chapter (code, no model)', async () => {
     const T = loadTeam(join(fileURLToPath(new URL('..', import.meta.url)), 'src', 'assets'));
     const team = PASSAGES.filter((p) => p.section === 'Agent operations team');
     // One summary line, one line per department, one line per agent or human role; each within the line cap.
@@ -86,7 +86,7 @@ describe('knowledge pack and tools (code, no model)', () => {
     expect(hits[0].text).toMatch(/Autonomy L1–L3/);
     expect(hits[0].text).toContain('Owner: Agent product owner');
     expect(hits[0].cites).toContain('Ch 12');
-    const r = runTool({ name: 'search_book', args: { query: 'Journal agent owner limits' } });
+    const r = await runTool({ name: 'search_book', args: { query: 'Journal agent owner limits' } });
     expect(r.forModel).toContain('[Ch 12] Agent operations team: Journal agent');
     expect(r.forModel).toContain('[Ch 12.5.2]');
     expect(r.cites).toContain('Ch 12');
@@ -97,40 +97,40 @@ describe('knowledge pack and tools (code, no model)', () => {
     expect(searchBook('who solves the management problem')[0].section).toBe('The management problem, answered');
   });
 
-  it('suggests the agent operations team page, and the prompt lists it', () => {
-    const ok = runTool({ name: 'suggest_page', args: { page: 'team', reason: 'Every agent with its level, owner and limits.' } });
+  it('suggests the agent operations team page, and the prompt lists it', async () => {
+    const ok = await runTool({ name: 'suggest_page', args: { page: 'team', reason: 'Every agent with its level, owner and limits.' } });
     expect(ok.trace).toMatchObject({ label: 'Suggested: Agent operations team page', href: '/blueprints/team/' });
     expect(ok.page).toMatchObject({ id: 'team', href: '/blueprints/team/', title: 'Agent operations team' });
-    expect(runTool({ name: 'suggest_page', args: { page: '/blueprints/team/' } }).page?.id).toBe('team');
+    expect((await runTool({ name: 'suggest_page', args: { page: '/blueprints/team/' } })).page?.id).toBe('team');
     expect(buildSystemPrompt(sanitizeProfile({}))).toContain('team (Every agent the book names');
     expect(pagePlan('', 'Which agents does the finance close need?')).toEqual(['team', 'organization']);
     expect(pagePlan('cfo-finance', 'Show me the agent team for procurement')).toEqual(['team', 'organization']);
   });
 
-  it('suggest_page only links real pages, with a short reason', () => {
+  it('suggest_page only links real pages, with a short reason', async () => {
     for (const id of ['blueprints', 'organization', 'operations', 'models', 'design', 'controls', 'loops', 'graphs', 'frameworks']) {
       expect(SITE_PAGES.some((p) => p.id === id), id).toBe(true);
     }
-    const ok = runTool({ name: 'suggest_page', args: { page: 'operations', reason: 'It covers the kill switch and demotion rules you asked about.' } });
+    const ok = await runTool({ name: 'suggest_page', args: { page: 'operations', reason: 'It covers the kill switch and demotion rules you asked about.' } });
     expect(ok.trace.label).toBe('Suggested: Operations page');
     expect(ok.page).toMatchObject({ href: '/blueprints/operations/' });
-    const long = runTool({ name: 'suggest_page', args: { page: 'trust', reason: 'word '.repeat(60) } });
+    const long = await runTool({ name: 'suggest_page', args: { page: 'trust', reason: 'word '.repeat(60) } });
     expect(long.page!.reason.split(/\s+/).length).toBeLessThanOrEqual(25);
-    const bad = runTool({ name: 'suggest_page', args: { page: 'https://evil.example' } });
+    const bad = await runTool({ name: 'suggest_page', args: { page: 'https://evil.example' } });
     expect(bad.page).toBeUndefined();
   });
 
-  it('ask_graph runs the graph agent\u2019s routing and traversal in code', () => {
-    const r = runTool({ name: 'ask_graph', args: { question: 'Which supplier is riskiest?' } });
+  it('ask_graph runs the graph agent\u2019s routing and traversal in code', async () => {
+    const r = await runTool({ name: 'ask_graph', args: { question: 'Which supplier is riskiest?' } });
     expect(r.trace.label).toMatch(/^Checked the graphs: knowledge graph \d+ nodes/);
     expect(r.forModel).toContain('synthetic sample');
   });
 
-  it('start_intake hands off to the intake agent pages, never stores anything', () => {
-    const r = runTool({ name: 'start_intake', args: { intent: 'talk' } });
+  it('start_intake hands off to the intake agent pages, never stores anything', async () => {
+    const r = await runTool({ name: 'start_intake', args: { intent: 'talk' } });
     expect(r.handoff).toEqual({ intent: 'talk', kind: 'talk', ...HANDOFFS.talk });
     expect(r.trace.label).toBe('Handed off: intake agent (a talk)');
-    expect(runTool({ name: 'start_intake', args: { intent: 'bogus' } }).handoff!.href).toBe('/speaking/#advisory');
+    expect((await runTool({ name: 'start_intake', args: { intent: 'bogus' } })).handoff!.href).toBe('/speaking/#advisory');
   });
 });
 
