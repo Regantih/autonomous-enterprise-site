@@ -6,7 +6,7 @@ import { PASSAGES, searchBook, type Passage } from './guide-tools';
  * with keyword search as the always-available fallback (local dev, missing binding, empty hits).
  *
  * Index: book-guide (768 dims, cosine) — matches @cf/baai/bge-base-en-v1.5.
- * Vector ids are "p-{passageId}" so query hits map back to PASSAGES without storing full text.
+ * Vector ids are a hash of the passage, so query hits map back to PASSAGES without storing full text.
  */
 
 export const GUIDE_EMBED_MODEL = '@cf/baai/bge-base-en-v1.5';
@@ -35,14 +35,26 @@ export interface GuideVectorize {
   ): Promise<{ matches: Array<{ id: string; score: number; metadata?: Record<string, unknown> }> }>;
 }
 
-export function passageVectorId(id: number): string {
-  return `p-${id}`;
+/**
+ * Vector id from the passage's own words (cyrb53-style hash), not its position. After the pack is edited, a vector
+ * for text that changed matches no passage and is ignored, instead of pointing at whatever now sits in that position.
+ * scripts/index-guide-vectors.mjs carries the same function; tests/guide-vector.test.ts compares the two.
+ */
+export function passageVectorId(p: Pick<Passage, 'section' | 'text'>): string {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  const s = `${p.section}\n${p.text}`;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return `p-${(b >>> 0).toString(16).padStart(8, '0')}${(a >>> 0).toString(16).padStart(8, '0')}`;
 }
 
-export function passageIdFromVectorId(id: string): number | null {
-  const m = /^p-(\d+)$/.exec(id);
-  return m ? Number(m[1]) : null;
-}
+const PASSAGE_BY_VECTOR_ID = new Map(PASSAGES.map((p) => [passageVectorId(p), p]));
 
 /** Text embedded for a passage: section heading plus body. */
 export function passageEmbedText(p: Passage): string {
@@ -52,7 +64,6 @@ export function passageEmbedText(p: Passage): string {
 /** Metadata stored on each Vectorize vector (ids map back to PASSAGES for full text). */
 export function passageMetadata(p: Passage): Record<string, string | number | string[]> {
   return {
-    passageId: p.id,
     section: p.section.slice(0, 200),
     cites: p.cites.slice(0, 8),
     preview: p.text.slice(0, 400),
@@ -66,7 +77,7 @@ export function buildIndexRecords(passages: Passage[] = PASSAGES): Array<{
   metadata: Record<string, string | number | string[]>;
 }> {
   return passages.map((p) => ({
-    id: passageVectorId(p.id),
+    id: passageVectorId(p),
     text: passageEmbedText(p),
     metadata: passageMetadata(p),
   }));
@@ -106,13 +117,10 @@ function passagesFromMatches(
   matches: Array<{ id: string; score: number }>,
   minScore: number,
 ): Passage[] {
-  const byId = new Map(PASSAGES.map((p) => [p.id, p]));
   const out: Passage[] = [];
   for (const m of matches) {
     if (m.score < minScore) continue;
-    const pid = passageIdFromVectorId(m.id);
-    if (pid === null) continue;
-    const p = byId.get(pid);
+    const p = PASSAGE_BY_VECTOR_ID.get(m.id);
     if (p && !out.includes(p)) out.push(p);
   }
   return out;

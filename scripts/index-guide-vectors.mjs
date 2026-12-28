@@ -56,7 +56,7 @@ function chapterTags(text) {
   return out;
 }
 
-/** Mirrors lib/guide-tools.ts buildPassages so Vectorize ids stay aligned with PASSAGES. */
+/** Mirrors lib/guide-tools.ts buildPassages; tests/guide-vector.test.ts compares the output. */
 function buildPassages(md) {
   const out = [];
   const parts = md.split(/\n## /).slice(1);
@@ -74,13 +74,27 @@ function buildPassages(md) {
   return out;
 }
 
+/** Same hash as passageVectorId in lib/guide-vector.ts. */
+function passageVectorId(p) {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  const s = `${p.section}\n${p.text}`;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return `p-${(b >>> 0).toString(16).padStart(8, '0')}${(a >>> 0).toString(16).padStart(8, '0')}`;
+}
+
 function passageEmbedText(p) {
   return `${p.section}: ${p.text}`.slice(0, 2000);
 }
 
 function passageMetadata(p) {
   return {
-    passageId: p.id,
     section: p.section.slice(0, 200),
     cites: p.cites.slice(0, 8),
     preview: p.text.slice(0, 400),
@@ -135,7 +149,7 @@ async function main() {
   if (dryRun) {
     const lines = passages.map((p) =>
       JSON.stringify({
-        id: `p-${p.id}`,
+        id: passageVectorId(p),
         metadata: passageMetadata(p),
         text: passageEmbedText(p),
       }),
@@ -158,7 +172,7 @@ async function main() {
     for (let j = 0; j < slice.length; j++) {
       const p = slice[j];
       records.push({
-        id: `p-${p.id}`,
+        id: passageVectorId(p),
         values: vectors[j],
         metadata: passageMetadata(p),
       });

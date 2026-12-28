@@ -1,3 +1,8 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import {
   GUIDE_EMBED_MODEL,
@@ -7,7 +12,6 @@ import {
   buildIndexRecords,
   hybridMerge,
   makeGuideSearcher,
-  passageIdFromVectorId,
   passageVectorId,
   searchBookSemantic,
 } from '../lib/guide-vector';
@@ -21,20 +25,29 @@ describe('guide Vectorize helpers', () => {
     expect(GUIDE_VECTOR_INDEX).toBe('book-guide');
   });
 
-  it('maps passage ids to stable Vectorize ids', () => {
-    expect(passageVectorId(12)).toBe('p-12');
-    expect(passageIdFromVectorId('p-12')).toBe(12);
-    expect(passageIdFromVectorId('other')).toBeNull();
+  it('gives every passage a unique id that depends on its text, not its position', () => {
+    expect(new Set(PASSAGES.map(passageVectorId)).size).toBe(PASSAGES.length);
+    const p = PASSAGES[3];
+    expect(passageVectorId({ ...p, id: 99 } as typeof p)).toBe(passageVectorId(p));
+    expect(passageVectorId({ ...p, text: `${p.text} Edited.` })).not.toBe(passageVectorId(p));
   });
 
-  it('builds one index record per passage with section metadata', () => {
-    const records = buildIndexRecords();
-    expect(records.length).toBe(PASSAGES.length);
-    expect(records[0]).toMatchObject({
-      id: 'p-0',
-      metadata: expect.objectContaining({ passageId: 0, section: expect.any(String) }),
-    });
-    expect(records[0].text).toContain(PASSAGES[0].section);
+  it('the indexing script writes exactly the records the guide looks up', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'guide-index-'));
+    const out = join(dir, 'v.ndjson');
+    try {
+      execFileSync(process.execPath, ['scripts/index-guide-vectors.mjs', '--dry-run', `--out=${out}`], { cwd: fileURLToPath(new URL('..', import.meta.url)) });
+      expect(readFileSync(out, 'utf8').trim().split('\n').map((l) => JSON.parse(l))).toEqual(buildIndexRecords());
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('ignores a vector left over from an older version of the pack', async () => {
+    const ai = { run: vi.fn().mockResolvedValue({ data: [Array(GUIDE_VECTOR_DIMENSIONS).fill(0.01)] }) };
+    const vectorize = { query: vi.fn().mockResolvedValue({ matches: [{ id: 'p-0000000000000000', score: 0.95 }] }) };
+    const q = 'who solves the management problem';
+    expect(await searchBookSemantic(q, { ai, vectorize })).toEqual(searchBook(q));
   });
 
   it('hybrid-merges semantic and keyword ranks without duplicates', () => {
@@ -58,7 +71,7 @@ describe('searchBookSemantic fallbacks', () => {
       run: vi.fn().mockResolvedValue({ data: [Array(GUIDE_VECTOR_DIMENSIONS).fill(0.01)] }),
     };
     const vectorize = {
-      query: vi.fn().mockResolvedValue({ matches: [{ id: 'p-0', score: 0.05 }] }),
+      query: vi.fn().mockResolvedValue({ matches: [{ id: passageVectorId(PASSAGES[0]), score: 0.05 }] }),
     };
     const hits = await searchBookSemantic('who solves the management problem', { ai, vectorize });
     expect(ai.run).toHaveBeenCalledWith(GUIDE_EMBED_MODEL, { text: ['who solves the management problem'] });
@@ -90,8 +103,8 @@ describe('searchBookSemantic fallbacks', () => {
     const vectorize = {
       query: vi.fn().mockResolvedValue({
         matches: [
-          { id: passageVectorId(target.id), score: 0.91 },
-          { id: passageVectorId(PASSAGES[0].id), score: 0.72 },
+          { id: passageVectorId(target), score: 0.91 },
+          { id: passageVectorId(PASSAGES[0]), score: 0.72 },
         ],
       }),
     };
@@ -108,7 +121,7 @@ describe('searchBookSemantic fallbacks', () => {
     const search = makeGuideSearcher({
       AI: { run: vi.fn().mockResolvedValue({ data: [Array(GUIDE_VECTOR_DIMENSIONS).fill(0.01)] }) },
       VECTORIZE: {
-        query: vi.fn().mockResolvedValue({ matches: [{ id: passageVectorId(target.id), score: 0.88 }] }),
+        query: vi.fn().mockResolvedValue({ matches: [{ id: passageVectorId(target), score: 0.88 }] }),
       },
     });
     const hits = await search('kill switch levels');
