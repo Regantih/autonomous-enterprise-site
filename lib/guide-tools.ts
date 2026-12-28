@@ -4,7 +4,8 @@ import { factSheet } from './fact-check';
 
 /**
  * The guide's tools. All of them are code that runs on the server; none calls a model.
- *   search_book   keyword search over the knowledge pack (chapters, glossary, agent team), returns passages with chapter tags
+ *   search_book   retrieves passages from the knowledge pack (semantic via Vectorize when bound, else keyword;
+ *                 team questions stay on the structured team search). Returns passages with chapter tags.
  *   ask_graph     routes a question and traverses the site's knowledge graph and skill graph (the graph agent's code)
  *   suggest_page  recommends one page of this site, with a reason
  *   start_intake  hands the visitor to the intake agent; nothing is stored until they consent and press Send there
@@ -18,6 +19,9 @@ export interface Passage {
   text: string;
   cites: string[];
 }
+
+/** Optional async book search (Workers AI + Vectorize). Defaults to keyword searchBook. */
+export type BookSearcher = (query: string, k?: number) => Passage[] | Promise<Passage[]>;
 
 const pad = (n: string) => n.padStart(2, '0');
 
@@ -172,10 +176,18 @@ function graphSummary(subs: Subgraph[]): string {
 }
 
 /** Runs one tool. Bad arguments come back as a trace line that says so; nothing throws. */
-export function runTool(call: ToolCall, visitorText = ''): ToolResult {
+export async function runTool(
+  call: ToolCall,
+  visitorText = '',
+  opts: { searchBook?: BookSearcher } = {},
+): Promise<ToolResult> {
   if (call.name === 'search_book') {
     const query = str(call.args.query, 200) || visitorText.slice(0, 200);
-    const hits = teamIntent(query) || teamIntent(visitorText) ? searchTeam(teamIntent(query) ? query : `${visitorText} ${query}`) : searchBook(query);
+    // Team roster questions stay on the structured keyword path (agent/department lines).
+    const hits =
+      teamIntent(query) || teamIntent(visitorText)
+        ? searchTeam(teamIntent(query) ? query : `${visitorText} ${query}`)
+        : await Promise.resolve((opts.searchBook ?? searchBook)(query));
     const cites = [...new Set(hits.flatMap((h) => h.cites))];
     if (!hits.length) {
       return { trace: { tool: 'search_book', label: 'Searched the book: no passage matched', detail: query }, forModel: `search_book("${query}"): no passage matched. The book may not cover this.`, cites: [] };

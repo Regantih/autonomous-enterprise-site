@@ -7,9 +7,12 @@ binding = "DB"
 database_name = "autonomous-enterprise"
 database_id = "c44d5f0d-174a-4f3a-8e54-4ae9a3989eb6"
 
-
-
-
+# Semantic search for "Talk to the book". Off until the index exists: Pages deploys fail when a binding names a
+# Vectorize index that has not been created. Create and fill the index (README, "One-time Vectorize setup"), then
+# uncomment these three lines. Without the binding the guide uses keyword search.
+# [[vectorize]]
+# binding = "VECTORIZE"
+# index_name = "book-guide"
 
 [ai]
 binding = "AI"
